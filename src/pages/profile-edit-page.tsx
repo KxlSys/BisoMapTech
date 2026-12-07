@@ -117,7 +117,7 @@ export function ProfileEditPage() {
 
   useEffect(() => {
     if (!user && profileLoaded) {
-      navigate("/login", { replace: true });
+      navigate("/login?next=/profil/edit&reason=profil", { replace: true });
       return;
     }
     if (profile) {

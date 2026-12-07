@@ -110,7 +110,11 @@ export function AuthCallbackPage() {
           setIsNewUser(false);
           const returnTo = sessionStorage.getItem("auth.returnTo");
           sessionStorage.removeItem("auth.returnTo");
-          navigate(returnTo || "/", { replace: true });
+          const safeReturn =
+            returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//")
+              ? returnTo
+              : "/";
+          navigate(safeReturn, { replace: true });
         }
       } catch (err) {
         const message =

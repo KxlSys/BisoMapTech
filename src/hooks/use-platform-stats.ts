@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { MOCK_PROFILES } from "@/lib/mock-data";
 
 export interface PlatformStats {
   totalUsers: number;
@@ -41,21 +40,27 @@ function computeStats(
   };
 }
 
-const MOCK_STATS = computeStats(MOCK_PROFILES);
-
-export function usePlatformStats() {
-  const [stats, setStats] = useState<PlatformStats>(MOCK_STATS);
+export function usePlatformStats(): PlatformStats | null {
+  const [stats, setStats] = useState<PlatformStats | null>(null);
 
   useEffect(() => {
+    let active = true;
     async function fetchStats() {
-      const { data } = await supabase
-        .from("profiles")
-        .select("city, open_to_collaboration, tech_stack");
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("city, open_to_collaboration, tech_stack");
 
-      if (!data || data.length === 0) return;
-      setStats(computeStats(data));
+        if (!active || error || !data || data.length === 0) return;
+        setStats(computeStats(data));
+      } catch {
+        /* Données indisponibles : aucune statistique fictive affichée */
+      }
     }
     fetchStats();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return stats;
