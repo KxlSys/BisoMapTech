@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import type L from "leaflet";
-import { MapPin, Plus, Loader2, Locate, List, Map, AlertCircle, LogIn } from "lucide-react";
+import { MapPin, Plus, Loader2, Locate, List, Map, AlertCircle, X } from "lucide-react";
 import { PlacesMap } from "@/components/map/places-map";
 import { Button } from "@/components/ui/button";
 import { DebouncedInput } from "@/components/ui/debounced-input";
@@ -97,6 +97,7 @@ export function PlacesPage() {
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [city, setCity] = useState<string>("all");
+  const [citySearch, setCitySearch] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [mobileView, setMobileView] = useState<"map" | "list">("map");
   const [focusedPlaceId, setFocusedPlaceId] = useState<string | undefined>(undefined);
@@ -105,6 +106,11 @@ export function PlacesPage() {
 
   const hasActiveFilters = search !== "" || city !== "all" || category !== "all";
 
+  const selectedCityInfo = useMemo(
+    () => (city === "all" ? null : CONGO_CITIES.find((c) => c.name === city) ?? null),
+    [city]
+  );
+
   const handleMapReady = useCallback((map: L.Map) => {
     leafletMapRef.current = map;
   }, []);
@@ -112,11 +118,40 @@ export function PlacesPage() {
   function resetFilters() {
     setSearch("");
     setCity("all");
+    setCitySearch("");
     setCategory("all");
   }
 
-  const cities = useMemo(() => ["all", ...CONGO_CITIES.map((c) => c.name)], []);
+  const filteredCities = useMemo(() => {
+    const q = citySearch.trim().toLowerCase();
+    const list = q
+      ? CONGO_CITIES.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            c.département.toLowerCase().includes(q)
+        )
+      : CONGO_CITIES;
+    return ["all", ...list.map((c) => c.name)];
+  }, [citySearch]);
   const categories = useMemo(() => ["all", ...PLACE_CATEGORIES], []);
+
+  // Zoom automatique sur la ville sélectionnée pour voir immédiatement ses lieux
+  useEffect(() => {
+    const map = leafletMapRef.current;
+    if (!map) return;
+
+    if (selectedCityInfo) {
+      map.flyTo([selectedCityInfo.latitude, selectedCityInfo.longitude], 12, {
+        animate: true,
+        duration: 1.1,
+      });
+    } else if (city === "all") {
+      map.flyTo([-2.8, 15.2], 6, {
+        animate: true,
+        duration: 0.9,
+      });
+    }
+  }, [selectedCityInfo, city]);
 
   useEffect(() => {
     let cancelled = false;
@@ -173,7 +208,7 @@ export function PlacesPage() {
   }, []);
 
   return (
-    <div className="relative flex flex-1 overflow-hidden">
+    <div className="relative flex h-[calc(100dvh-7rem)] max-h-[calc(100dvh-7rem)] overflow-hidden md:h-[calc(100dvh-3.5rem)] md:max-h-[calc(100dvh-3.5rem)]">
       {/* ─────────────────── LEFT SIDEBAR ─────────────────── */}
       <aside
         className={cn(
@@ -182,32 +217,27 @@ export function PlacesPage() {
         )}
         style={{ background: "oklch(0.13 0.022 235 / 85%)", backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}
       >
-        <div className="flex-shrink-0 border-b border-white/8 px-6 py-5">
+        <div className="flex-shrink-0 border-b border-white/8 px-6 py-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-tertiary">Lieux</h2>
-              {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-tertiary/70" />}
+              <h2 className="text-lg font-bold text-primary">Lieux</h2>
+              {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary/70" />}
             </div>
-            {user ? (
+            {user && (
               <Link to="/lieux/nouveau">
-                <Button size="sm" variant="ghost" className="h-8 gap-1.5 border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-tertiary">
+                <Button size="sm" variant="ghost" className="h-8 gap-1.5 border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-primary">
                   <Plus className="h-3 w-3" />
-                  Proposer
-                </Button>
-              </Link>
-            ) : (
-              <Link to="/login">
-                <Button size="sm" variant="ghost" className="h-8 gap-1.5 border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-muted-foreground">
-                  <LogIn className="h-3 w-3" />
-                  Se connecter
+                  Proposer un lieu
                 </Button>
               </Link>
             )}
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">Espaces tech, coworkings, incubateurs…</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Espaces tech, coworkings, incubateurs et écoles
+          </p>
         </div>
 
-        <div className="flex-shrink-0 border-b border-white/8 px-4 py-4 space-y-3">
+        <div className="flex-shrink-0 border-b border-white/8 px-4 py-4 space-y-2.5">
           <DebouncedInput
             placeholder="Rechercher (nom, ville, adresse...)"
             value={search}
@@ -216,13 +246,23 @@ export function PlacesPage() {
             className="bg-white/5 border-white/10"
           />
 
-          <div className="hidden md:grid grid-cols-2 gap-2">
+          <input
+            type="search"
+            value={citySearch}
+            onChange={(e) => setCitySearch(e.target.value)}
+            placeholder="Filtrer une ville (ex. Dolisie, Pointe-Noire…)"
+            aria-label="Filtrer la liste des villes"
+            className="h-8 w-full rounded-md border border-white/10 bg-white/5 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
+          />
+
+          {/* Empilés proprement sur mobile (zéro texte coupé), 2 colonnes sur ordinateur */}
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             <Select value={city} onValueChange={setCity}>
-              <SelectTrigger className="bg-white/5 border-white/10">
-                <SelectValue placeholder="Ville" />
+              <SelectTrigger className="w-full bg-white/5 border-white/10 text-xs">
+                <SelectValue placeholder="Toutes les villes" />
               </SelectTrigger>
               <SelectContent>
-                {cities.map((c) => (
+                {filteredCities.map((c) => (
                   <SelectItem key={c} value={c}>
                     {c === "all" ? "Toutes les villes" : c}
                   </SelectItem>
@@ -231,8 +271,8 @@ export function PlacesPage() {
             </Select>
 
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="bg-white/5 border-white/10">
-                <SelectValue placeholder="Catégorie" />
+              <SelectTrigger className="w-full bg-white/5 border-white/10 text-xs">
+                <SelectValue placeholder="Toutes catégories" />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((c) => (
@@ -244,34 +284,35 @@ export function PlacesPage() {
             </Select>
           </div>
 
-          {/* Mobile minimal filter info (could be expanded to a full sheet later) */}
-          <div className="md:hidden flex flex-wrap gap-2">
-             <Select value={city} onValueChange={setCity}>
-              <SelectTrigger className="bg-white/5 border-white/10 h-8 text-xs w-[120px]">
-                <SelectValue placeholder="Ville" />
-              </SelectTrigger>
-              <SelectContent>
-                {cities.map((c) => (
-                  <SelectItem key={c} value={c} className="text-xs">
-                    {c === "all" ? "Toutes les villes" : c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="bg-white/5 border-white/10 h-8 text-xs flex-1">
-                <SelectValue placeholder="Catégorie" />
-              </SelectTrigger>
-              <SelectContent>
-                {categories.map((c) => (
-                  <SelectItem key={c} value={c} className="text-xs">
-                    {c === "all" ? "Toutes cat." : c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {selectedCityInfo && (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs">
+              <div className="min-w-0">
+                <p className="font-semibold text-foreground truncate">
+                  {selectedCityInfo.name}
+                  <span className="ml-1.5 font-normal text-muted-foreground">
+                    ({selectedCityInfo.département})
+                  </span>
+                </p>
+                <p className="text-[11px] text-primary">
+                  {isLoading
+                    ? "Recherche des lieux…"
+                    : `${places.length} lieu${places.length !== 1 ? "x" : ""} dans cette ville`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCity("all");
+                  setCitySearch("");
+                }}
+                aria-label="Effacer la ville sélectionnée"
+                className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] text-muted-foreground hover:bg-white/10 hover:text-foreground"
+              >
+                <X className="h-3 w-3" />
+                Effacer
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col">
@@ -296,18 +337,20 @@ export function PlacesPage() {
               )}
 
               {!isLoading && fetchError && (
-                <div className="py-8 text-center space-y-2">
+                <div className="py-8 text-center space-y-3">
                   <AlertCircle className="mx-auto h-6 w-6 text-destructive/70" />
                   <p className="text-sm text-muted-foreground">{fetchError}</p>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => {
                       resetFilters();
                       setRetryTick((v) => v + 1);
                     }}
-                    className="text-xs text-tertiary hover:underline"
+                    className="border border-white/15 bg-white/5 hover:bg-white/10"
                   >
                     Réessayer
-                  </button>
+                  </Button>
                 </div>
               )}
 
@@ -356,6 +399,17 @@ export function PlacesPage() {
               )}
             </div>
           </ScrollArea>
+
+          {/* Bouton permanent de retour carte en vue liste mobile */}
+          <div className="flex-shrink-0 border-t border-white/8 px-4 py-2.5 md:hidden">
+            <Button
+              className="w-full gap-2 bg-primary font-bold text-primary-foreground hover:bg-primary/90"
+              onClick={() => setMobileView("map")}
+            >
+              <Map className="h-4 w-4" />
+              Voir la carte
+            </Button>
+          </div>
         </div>
       </aside>
 
@@ -386,23 +440,16 @@ export function PlacesPage() {
           </button>
         </div>
 
-        <div className="absolute bottom-20 left-4 z-[1000] pointer-events-auto md:hidden">
-          {user ? (
+        {user && (
+          <div className="absolute bottom-20 left-4 z-[1000] pointer-events-auto md:hidden">
             <Link to="/lieux/nouveau">
-              <Button size="sm" className="gap-2 bg-tertiary text-background hover:bg-tertiary/90 font-semibold shadow-lg">
-                <Plus className="h-3.5 w-3.5" />
-                Proposer
-              </Button>
-            </Link>
-          ) : (
-            <Link to="/login">
               <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-lg">
-                <LogIn className="h-3.5 w-3.5" />
-                Se connecter
+                <Plus className="h-3.5 w-3.5" />
+                Proposer un lieu
               </Button>
             </Link>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="h-full w-full">
           <PlacesMap
