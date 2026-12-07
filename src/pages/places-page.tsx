@@ -138,7 +138,7 @@ export function PlacesPage() {
         });
         if (!cancelled) setPlaces(places);
       } catch {
-        if (!cancelled) setFetchError("Impossible de charger les lieux. Vérifiez votre connexion.");
+        if (!cancelled) setFetchError("Impossible de joindre le serveur de données des lieux. Réessayez dans un instant.");
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -277,7 +277,13 @@ export function PlacesPage() {
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-center justify-between border-b border-white/8 px-6 py-3">
             <h3 className="text-sm font-semibold text-foreground">
-              {isLoading ? "Chargement…" : `${places.length} lieu${places.length !== 1 ? "x" : ""}`}
+              {isLoading ? (
+                "Chargement…"
+              ) : fetchError ? (
+                <span className="text-amber-400">Service indisponible</span>
+              ) : (
+                `${places.length} lieu${places.length !== 1 ? "x" : ""}`
+              )}
             </h3>
             {places.length > LIST_LIMIT && (
               <span className="text-[10px] text-muted-foreground/60">
@@ -370,8 +376,12 @@ export function PlacesPage() {
             <h1 className="text-xl font-bold text-foreground leading-tight md:text-2xl">
               Carte des lieux
             </h1>
-            <p className="mt-1 text-sm font-semibold text-tertiary">
-              {places.length} lieu{places.length !== 1 ? "x" : ""} sur la carte
+            <p className={cn("mt-1 text-sm font-semibold", fetchError ? "text-amber-400" : isLoading ? "text-muted-foreground font-medium" : "text-tertiary")}>
+              {isLoading && places.length === 0
+                ? "Chargement des lieux…"
+                : fetchError
+                ? "Données momentanément indisponibles"
+                : `${places.length} lieu${places.length !== 1 ? "x" : ""} sur la carte`}
             </p>
           </div>
         </div>

@@ -133,8 +133,8 @@ export function AuthCallbackPage() {
           <h1 className="text-lg font-bold text-destructive">Connexion impossible</h1>
           <p className="mt-2 text-sm text-muted-foreground">{error}</p>
           <p className="mt-1 text-xs text-muted-foreground/70">
-            Vérifiez votre connexion réseau ou réessayez. Si le problème persiste,
-            contactez un administrateur.
+            Le service d&apos;authentification n&apos;a pas répondu. Réessayez dans un instant ;
+            si le problème persiste, contactez un administrateur.
           </p>
           <div className="mt-4 flex justify-center gap-2">
             <Button asChild variant="ghost" className="border border-white/15 bg-white/5">

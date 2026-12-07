@@ -604,7 +604,7 @@ function ProjetsTab({
             <>
               <p className="text-sm text-muted-foreground">{loadError}</p>
               <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground/70">
-                Vérifiez votre connexion, puis réessayez.
+                Le serveur de données ne répond pas pour le moment. Réessayez dans un instant.
               </p>
             </>
           ) : (
