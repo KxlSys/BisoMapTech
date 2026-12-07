@@ -65,7 +65,11 @@ export async function fetchPaginatedProfiles(params: {
   }
 
   if (roleType && roleType !== "all") {
-    query = query.eq("role_type", roleType);
+    if (roleType === "web") {
+      query = query.in("role_type", ["frontend", "backend", "fullstack"]);
+    } else {
+      query = query.eq("role_type", roleType);
+    }
   }
 
   if (experienceLevel && experienceLevel !== "all") {

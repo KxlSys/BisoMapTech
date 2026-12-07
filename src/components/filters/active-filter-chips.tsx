@@ -47,7 +47,7 @@ export function ActiveFilterChips({ className }: { className?: string }) {
   if (roleType && roleType !== "all") {
     filters.push({
       id: "role",
-      label: ROLE_TYPE_LABELS[roleType] || roleType,
+      label: roleType === "web" ? "Web" : ROLE_TYPE_LABELS[roleType] || roleType,
       clear: () => setRoleType(""),
     });
   }

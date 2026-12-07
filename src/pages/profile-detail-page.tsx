@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   MapPin,
+  Map as MapIcon,
   ExternalLink,
   ArrowLeft,
   GitBranch,
@@ -12,6 +13,9 @@ import {
   ChevronRight,
   Flame,
   Zap,
+  AlertCircle,
+  RotateCcw,
+  Users,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -103,6 +107,7 @@ export function ProfileDetailPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [repos, setRepos] = useState<Repository[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("biographie");
 
 
@@ -122,24 +127,43 @@ export function ProfileDetailPage() {
     return map;
   }, [profile?.id, username]);
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const profileData = await fetchProfileByUsername(username!);
-        // Une adresse qui ne correspond à personne doit afficher « profil
-        // introuvable », jamais un contributeur inventé.
-        if (profileData) {
-          setProfile(profileData);
+  const loadProfile = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(false);
+    setProfile(null);
+    setRepos([]);
+
+    const timeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("timeout")), 6000)
+    );
+
+    try {
+      const profileData = await Promise.race([
+        fetchProfileByUsername(username!),
+        timeout,
+      ]);
+      // Une adresse qui ne correspond à personne doit afficher « Ce profil
+      // n'existe pas », jamais un contributeur inventé.
+      if (profileData) {
+        setProfile(profileData);
+        try {
           const repoData = await fetchRepositories(profileData.id);
           setRepos(repoData);
+        } catch {
+          setRepos([]);
         }
-      } catch (err) {
-        console.error("Chargement du profil impossible:", err);
       }
+    } catch (err) {
+      console.error("Chargement du profil impossible:", err);
+      setLoadError(true);
+    } finally {
       setIsLoading(false);
     }
-    fetchData();
   }, [username]);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
 
   if (isLoading) {
     return (
@@ -156,16 +180,90 @@ export function ProfileDetailPage() {
     );
   }
 
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center">
+        <div className="glass-panel rounded-2xl border border-white/10 p-8">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/25 bg-amber-400/10">
+            <AlertCircle className="h-6 w-6 text-amber-300" aria-hidden="true" />
+          </div>
+          <h1 className="text-xl font-bold text-foreground">
+            Impossible de charger ce profil pour le moment
+          </h1>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+            Le service des profils est temporairement indisponible. Réessayez
+            dans quelques instants ou explorez l'annuaire.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button
+              onClick={loadProfile}
+              className="gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              Réessayer
+            </Button>
+            <Button
+              variant="outline"
+              asChild
+              className="gap-2 border-white/15 bg-white/5 text-foreground hover:bg-white/10"
+            >
+              <Link to="/contributeurs">
+                <Users className="h-4 w-4" aria-hidden="true" />
+                Voir l'annuaire
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              asChild
+              className="gap-2 border-white/15 bg-white/5 text-foreground hover:bg-white/10"
+            >
+              <Link to="/talents">
+                <MapIcon className="h-4 w-4" aria-hidden="true" />
+                Voir la carte
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!profile) {
     return (
-      <div className="mx-auto max-w-3xl p-4 text-center">
-        <p className="text-lg font-medium text-muted-foreground">Profil introuvable</p>
-        <Link to="/contributeurs">
-          <Button variant="ghost" className="mt-4 gap-2">
-            <ArrowLeft className="h-4 w-4" />
-            Retour aux contributeurs
-          </Button>
-        </Link>
+      <div className="mx-auto max-w-xl px-4 py-16 text-center">
+        <div className="glass-panel rounded-2xl border border-white/10 p-8">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/5">
+            <Users className="h-6 w-6 text-primary" aria-hidden="true" />
+          </div>
+          <h1 className="text-xl font-bold text-foreground">
+            Ce profil n'existe pas
+          </h1>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+            Aucun membre ne correspond à cette adresse. Il a peut-être changé de
+            nom d'utilisateur ou supprimé son profil.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button
+              asChild
+              className="gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <Link to="/contributeurs">
+                <Users className="h-4 w-4" aria-hidden="true" />
+                Voir l'annuaire
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              asChild
+              className="gap-2 border-white/15 bg-white/5 text-foreground hover:bg-white/10"
+            >
+              <Link to="/talents">
+                <MapIcon className="h-4 w-4" aria-hidden="true" />
+                Voir la carte
+              </Link>
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -418,7 +516,7 @@ export function ProfileDetailPage() {
                 <p className="mt-1 text-xs text-muted-foreground/70">
                   {profile.tech_stack.length > 0
                     ? `Travaille principalement avec ${profile.tech_stack.slice(0, 3).join(", ")}.`
-                    : "Stack en cours de formalisation."}
+                    : "Compétences en cours de renseignement."}
                 </p>
               </div>
             </div>
