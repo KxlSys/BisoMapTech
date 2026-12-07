@@ -1,6 +1,6 @@
 import { X, RotateCcw } from "lucide-react";
 import { useFilterStore } from "@/store/filter-store";
-import { ROLE_TYPE_LABELS, EXPERIENCE_LABELS } from "@/lib/constants";
+import { ROLE_TYPE_LABELS, ROLE_FAMILY_LABELS, EXPERIENCE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface ActiveFilter {
@@ -47,7 +47,7 @@ export function ActiveFilterChips({ className }: { className?: string }) {
   if (roleType && roleType !== "all") {
     filters.push({
       id: "role",
-      label: ROLE_TYPE_LABELS[roleType] || roleType,
+      label: ROLE_FAMILY_LABELS[roleType] || ROLE_TYPE_LABELS[roleType] || roleType,
       clear: () => setRoleType(""),
     });
   }

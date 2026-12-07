@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { ROLE_FAMILIES } from "@/lib/constants";
 import type { SortBy } from "@/store/filter-store";
 import type { Profile, Repository } from "@/types";
 
@@ -65,7 +66,12 @@ export async function fetchPaginatedProfiles(params: {
   }
 
   if (roleType && roleType !== "all") {
-    query = query.eq("role_type", roleType);
+    const family = ROLE_FAMILIES.find((item) => item.id === roleType);
+    if (family) {
+      query = query.in("role_type", [...family.roles]);
+    } else {
+      query = query.eq("role_type", roleType);
+    }
   }
 
   if (experienceLevel && experienceLevel !== "all") {
