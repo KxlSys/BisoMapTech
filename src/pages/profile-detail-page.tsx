@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   MapPin,
@@ -109,6 +109,15 @@ export function ProfileDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("biographie");
+  const isMountedRef = useRef(true);
+  const requestIdRef = useRef(0);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
 
   // Titre d'onglet et balises de partage du profil affiché. Les robots
@@ -128,36 +137,47 @@ export function ProfileDetailPage() {
   }, [profile?.id, username]);
 
   const loadProfile = useCallback(async () => {
+    const reqId = ++requestIdRef.current;
     setIsLoading(true);
     setLoadError(false);
     setProfile(null);
     setRepos([]);
 
-    const timeout = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("timeout")), 6000)
-    );
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => reject(new Error("timeout")), 6000);
+    });
 
     try {
       const profileData = await Promise.race([
         fetchProfileByUsername(username!),
         timeout,
       ]);
+      if (!isMountedRef.current || reqId !== requestIdRef.current) return;
+
       // Une adresse qui ne correspond à personne doit afficher « Ce profil
       // n'existe pas », jamais un contributeur inventé.
       if (profileData) {
         setProfile(profileData);
         try {
           const repoData = await fetchRepositories(profileData.id);
+          if (!isMountedRef.current || reqId !== requestIdRef.current) return;
           setRepos(repoData);
         } catch {
-          setRepos([]);
+          if (isMountedRef.current && reqId === requestIdRef.current) {
+            setRepos([]);
+          }
         }
       }
     } catch (err) {
+      if (!isMountedRef.current || reqId !== requestIdRef.current) return;
       console.error("Chargement du profil impossible:", err);
       setLoadError(true);
     } finally {
-      setIsLoading(false);
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+      if (isMountedRef.current && reqId === requestIdRef.current) {
+        setIsLoading(false);
+      }
     }
   }, [username]);
 
