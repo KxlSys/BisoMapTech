@@ -22,6 +22,34 @@ interface FilterState {
   resetFilters: () => void;
 }
 
+export type FilterValues = Pick<
+  FilterState,
+  | "searchQuery"
+  | "city"
+  | "département"
+  | "techStack"
+  | "roleType"
+  | "experienceLevel"
+  | "openToCollaboration"
+>;
+
+export function countActiveFilters(
+  state: FilterValues,
+  includeSearch = true
+): number {
+  return [
+    includeSearch && state.searchQuery ? state.searchQuery : null,
+    state.city && state.city !== "all" ? state.city : null,
+    state.département && state.département !== "all" ? state.département : null,
+    state.techStack.length > 0 ? state.techStack : null,
+    state.roleType && state.roleType !== "all" ? state.roleType : null,
+    state.experienceLevel && state.experienceLevel !== "all"
+      ? state.experienceLevel
+      : null,
+    state.openToCollaboration !== null ? state.openToCollaboration : null,
+  ].filter(Boolean).length;
+}
+
 export const useFilterStore = create<FilterState>((set) => ({
   searchQuery: "",
   city: "",
