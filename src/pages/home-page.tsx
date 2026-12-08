@@ -14,9 +14,9 @@ interface LiveCounters {
 
 export function HomePage() {
   usePageMeta({
-    title: "BisoMapTech — Talents, lieux et projets tech au Congo",
+    title: "BisoMapTech | Talents, lieux et projets tech au Congo",
     description:
-      "L'annuaire vivant des talents tech congolais : explorez la carte des profils, découvrez les lieux tech et trouvez des projets.",
+      "L'annuaire des talents tech congolais : explorez la carte des profils, découvrez les lieux tech et trouvez des projets.",
   });
 
   const navigate = useNavigate();
@@ -30,10 +30,14 @@ export function HomePage() {
 
     async function loadCounters() {
       try {
-        const { data, error } = await supabase.from("profiles").select("city");
-        if (cancelled || error || !data || data.length === 0) return;
-        const cities = new Set(data.map((row) => row.city).filter(Boolean)).size;
-        setCounters({ talents: data.length, cities });
+        const { data, count, error } = await supabase
+          .from("profiles")
+          .select("city", { count: "exact" })
+          .limit(500);
+        const totalTalents = count ?? data?.length ?? 0;
+        if (cancelled || error || totalTalents === 0) return;
+        const cities = new Set((data ?? []).map((row) => row.city).filter(Boolean)).size;
+        setCounters({ talents: totalTalents, cities });
       } catch {
         // Silencieux en cas de panne serveur : on n'affiche jamais de faux zéros.
       }
@@ -53,14 +57,12 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-8 md:pb-12 md:pt-12">
-      <div className="pointer-events-none absolute left-1/2 top-24 h-96 w-96 -translate-x-1/2 rounded-full bg-primary/6 blur-[120px]" />
-
       <div className="mb-10 max-w-2xl">
         <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
           BisoMapTech
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground md:text-lg">
-          L&apos;annuaire vivant des talents tech congolais — trouvez les bonnes personnes, les bons espaces et les bons projets.
+          L&apos;annuaire des talents tech congolais : trouvez les bonnes personnes, les bons espaces et les bons projets.
         </p>
 
         {counters && (
