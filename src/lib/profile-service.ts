@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { ROLE_FAMILIES } from "@/lib/constants";
+import { DB_ROLE_TYPES, ROLE_FAMILIES } from "@/lib/constants";
 import type { SortBy } from "@/store/filter-store";
 import type { Profile, Repository } from "@/types";
 
@@ -69,7 +69,7 @@ export async function fetchPaginatedProfiles(params: {
     const family = ROLE_FAMILIES.find((item) => item.id === roleType);
     if (family) {
       query = query.in("role_type", [...family.roles]);
-    } else {
+    } else if ((DB_ROLE_TYPES as readonly string[]).includes(roleType)) {
       query = query.eq("role_type", roleType);
     }
   }

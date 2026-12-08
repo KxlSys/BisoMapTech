@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Search, RotateCcw, SlidersHorizontal, ChevronDown, ChevronUp } from "lucide-react";
 
 import { DebouncedInput } from "@/components/ui/debounced-input";
@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { useFilterStore } from "@/store/filter-store";
+import { countActiveFilters, useFilterStore } from "@/store/filter-store";
 import { useLocations } from "@/hooks/use-locations";
 
 import {
@@ -62,24 +62,19 @@ export function FilterPanel({
   );
   const [cityFilter, setCityFilter] = useState("");
 
-  const hasActiveFilters =
-    Boolean(searchQuery) ||
-    Boolean(city && city !== "all") ||
-    Boolean(département && département !== "all") ||
-    techStack.length > 0 ||
-    Boolean(roleType && roleType !== "all") ||
-    Boolean(experienceLevel && experienceLevel !== "all") ||
-    openToCollaboration !== null;
-
-  const activeCount = [
-    searchQuery,
-    city && city !== "all" ? city : null,
-    département && département !== "all" ? département : null,
-    techStack.length > 0 ? techStack : null,
-    roleType && roleType !== "all" ? roleType : null,
-    experienceLevel && experienceLevel !== "all" ? experienceLevel : null,
-    openToCollaboration !== null ? openToCollaboration : null,
-  ].filter(Boolean).length;
+  const activeCount = countActiveFilters(
+    {
+      searchQuery,
+      city,
+      département,
+      techStack,
+      roleType,
+      experienceLevel,
+      openToCollaboration,
+    },
+    true
+  );
+  const hasActiveFilters = activeCount > 0;
 
   const activeRoleLabel = roleType
     ? ROLE_FAMILY_LABELS[roleType] || ROLE_TYPE_LABELS[roleType] || roleType
@@ -90,6 +85,17 @@ export function FilterPanel({
         c.name.toLowerCase().includes(cityFilter.trim().toLowerCase())
       )
     : cities;
+
+  const handleCityFilterChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setCityFilter(e.target.value);
+  };
+
+  const handleLocationToggle = () => {
+    setIsLocationOpen((open) => {
+      if (open) setCityFilter("");
+      return !open;
+    });
+  };
 
   const handleReset = () => {
     resetFilters();
@@ -309,7 +315,7 @@ export function FilterPanel({
       <div className="border border-white/8 rounded-xl bg-white/5 overflow-hidden transition-all duration-200">
         <button
           type="button"
-          onClick={() => setIsLocationOpen(!isLocationOpen)}
+          onClick={handleLocationToggle}
           aria-expanded={isLocationOpen}
           aria-controls="location-filter-content"
           className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-white/5 transition-colors text-left"
@@ -339,7 +345,10 @@ export function FilterPanel({
               </label>
               <Select
                 value={département || "all"}
-                onValueChange={(val) => setDépartement(val)}
+                onValueChange={(val) => {
+                  setDépartement(val);
+                  setCityFilter("");
+                }}
               >
                 <SelectTrigger className="h-9 bg-white/5 border-white/10 text-xs">
                   <SelectValue placeholder="Tous les départements" />
@@ -362,7 +371,7 @@ export function FilterPanel({
               <input
                 type="search"
                 value={cityFilter}
-                onChange={(e) => setCityFilter(e.target.value)}
+                onChange={handleCityFilterChange}
                 placeholder="Filtrer une ville…"
                 aria-label="Filtrer la liste des villes"
                 className="h-8 w-full rounded-md border border-white/10 bg-white/5 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"

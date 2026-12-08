@@ -12,7 +12,7 @@ import { DebouncedInput } from "@/components/ui/debounced-input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useFilteredProfiles } from "@/hooks/use-filtered-profiles";
 import { useAuthStore } from "@/store/auth-store";
-import { useFilterStore } from "@/store/filter-store";
+import { countActiveFilters, useFilterStore } from "@/store/filter-store";
 import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/use-page-meta";
 
@@ -45,14 +45,18 @@ export function MapPage() {
   } = useFilterStore();
   const leafletMapRef = useRef<L.Map | null>(null);
 
-  const activeAdvancedFilterCount = [
-    city && city !== "all" ? city : null,
-    département && département !== "all" ? département : null,
-    techStack.length > 0 ? techStack : null,
-    roleType && roleType !== "all" ? roleType : null,
-    experienceLevel && experienceLevel !== "all" ? experienceLevel : null,
-    openToCollaboration !== null ? openToCollaboration : null,
-  ].filter(Boolean).length;
+  const activeAdvancedFilterCount = countActiveFilters(
+    {
+      searchQuery,
+      city,
+      département,
+      techStack,
+      roleType,
+      experienceLevel,
+      openToCollaboration,
+    },
+    false
+  );
 
   // ⚡ Bolt: Memoize the filtered list of profiles to prevent O(N) recalculations on every render.
   // With up to 200 profiles, recalculating this synchronously blocks the main thread slightly.
