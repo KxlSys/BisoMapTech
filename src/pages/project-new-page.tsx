@@ -101,11 +101,11 @@ export function ProjectNewPage() {
   if (!user) {
     return (
       <div className="mx-auto flex max-w-lg flex-col items-center justify-center gap-6 px-4 py-24 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10">
-          <Rocket className="h-8 w-8 text-primary" />
-        </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Déposer un Projet</h1>
+          <h1 className="inline-flex items-center justify-center gap-2.5 text-2xl font-bold text-foreground">
+            <Rocket className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+            Déposer un Projet
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Connectez-vous pour publier votre projet et être mis en relation avec les talents tech congolais.
           </p>
@@ -127,12 +127,12 @@ export function ProjectNewPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24 pt-6 md:pb-8">
       {/* Back */}
-      <Link to="/matching?vue=projets">
-        <Button variant="ghost" size="sm" className="mb-6 gap-2 text-muted-foreground hover:text-foreground hover:bg-white/5">
+      <Button asChild variant="ghost" size="sm" className="mb-6 gap-2 text-muted-foreground hover:text-foreground hover:bg-white/5">
+        <Link to="/matching?vue=projets">
           <ArrowLeft className="h-4 w-4" />
           Retour aux projets
-        </Button>
-      </Link>
+        </Link>
+      </Button>
 
       {/* Header */}
       <div className="mb-8">

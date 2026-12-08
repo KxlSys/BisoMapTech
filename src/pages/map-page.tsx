@@ -128,7 +128,7 @@ export function MapPage() {
         {/* Talents list */}
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-center justify-between border-b border-white/8 px-6 py-3">
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="text-sm font-semibold text-foreground tabular-nums">
               {visibleProfiles.length} talent{visibleProfiles.length !== 1 ? "s" : ""}
               {isAreaFiltered && (
                 <span className="ml-1 font-normal text-muted-foreground">
@@ -230,7 +230,7 @@ export function MapPage() {
       >
         {/* Floating map header (z-index > Leaflet's 400) */}
         <div className="absolute left-4 top-4 z-[1000] pointer-events-auto">
-          <div className="glass-panel rounded-2xl border border-white/15 px-5 py-4 hover:border-white/20 transition-colors">
+          <div className="glass-panel rounded-xl border border-white/15 px-5 py-4 hover:border-white/20 transition-colors">
             <h1 className="text-xl font-bold text-foreground leading-tight md:text-2xl">
               Carte de la communauté tech
             </h1>
@@ -247,29 +247,29 @@ export function MapPage() {
         <div className="absolute right-4 top-4 z-[1000] hidden flex-col gap-2 lg:flex">
           <button
             onClick={() => leafletMapRef.current?.zoomIn()}
-            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground shadow-lg transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
+            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
             aria-label="Zoom avant"
           >
             <Plus className="h-4 w-4" />
           </button>
           <button
             onClick={() => leafletMapRef.current?.zoomOut()}
-            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground shadow-lg transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
+            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
             aria-label="Zoom arrière"
           >
             <Minus className="h-4 w-4" />
           </button>
           <button
             onClick={() => leafletMapRef.current?.setView([-2.8, 15.2], 6)}
-            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground shadow-lg transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
+            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
             aria-label="Recentrer"
           >
             <Locate className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Map legend (bottom-right) */}
-        <div className="absolute bottom-4 right-4 z-[1000] pointer-events-auto">
+        {/* Map legend (desktop bottom-right, clears mobile controls and Leaflet attribution) */}
+        <div className="hidden lg:block absolute bottom-8 right-4 z-[1000] pointer-events-auto">
           <div className="glass-panel flex items-center gap-5 rounded-xl border border-white/12 px-5 py-3 text-xs hover:border-white/20 transition-colors">
             <LegendDot color="bg-primary" label="Développeurs" />
             <LegendDot color="bg-tertiary" label="Infrastructure" />
@@ -277,18 +277,19 @@ export function MapPage() {
           </div>
         </div>
 
-        {/* Join CTA (bottom-left), only shown when not logged in */}
+        {/* Join CTA (bottom-left, raised on mobile to clear the list toggle), only shown when not logged in */}
         {!user && (
-          <div className="absolute bottom-4 left-4 z-[1000] pointer-events-auto">
-            <Link to="/login">
-              <Button
-                size="sm"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold"
-              >
+          <div className="absolute bottom-20 left-4 z-[1000] pointer-events-auto md:bottom-4">
+            <Button
+              asChild
+              size="sm"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold"
+            >
+              <Link to="/login">
                 <MapPin className="h-3.5 w-3.5" />
                 Rejoindre la communauté
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         )}
 
@@ -297,7 +298,7 @@ export function MapPage() {
           <Button
             size="sm"
             onClick={() => setMobileFiltersOpen(true)}
-            className="h-12 w-12 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 hover:bg-primary/90 p-0"
+            className="h-12 w-12 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 p-0"
             aria-label="Ouvrir les filtres"
           >
             <Filter className="h-5 w-5" />
@@ -312,7 +313,7 @@ export function MapPage() {
             aria-checked={searchInArea}
             onClick={() => setSearchInArea((active) => !active)}
             className={cn(
-              "glass-panel flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold shadow-lg transition-all active:scale-95",
+              "glass-panel flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95",
               searchInArea
                 ? "border-primary/50 bg-primary/15 text-primary"
                 : "border-white/15 text-foreground hover:border-primary/40 hover:text-primary"
@@ -347,7 +348,7 @@ export function MapPage() {
         <div className="absolute bottom-6 left-1/2 z-[1000] -translate-x-1/2 md:hidden">
           <Button
             onClick={() => setMobileView(mobileView === "map" ? "list" : "map")}
-            className="glass-panel flex h-11 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-5 text-xs font-bold text-foreground shadow-2xl backdrop-blur-xl hover:border-primary/40 hover:text-primary active:scale-95 transition-all"
+            className="glass-panel flex h-11 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-5 text-xs font-bold text-foreground backdrop-blur-xl hover:border-primary/40 hover:text-primary active:scale-95 transition-all"
           >
             {mobileView === "map" ? (
               <>
@@ -366,7 +367,7 @@ export function MapPage() {
 
       {/* ─────────────────── MOBILE FILTER SHEET ─────────────────── */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-[600] flex flex-col md:hidden">
+        <div className="fixed inset-0 z-[1100] flex flex-col md:hidden">
           {/* Backdrop */}
           <div className="flex-1 bg-black/40 backdrop-blur-sm" onClick={() => setMobileFiltersOpen(false)} />
           {/* Bottom sheet */}
@@ -414,7 +415,7 @@ export function MapPage() {
 
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (
-    <div className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
+    <div className="flex items-center gap-1.5">
       <span className={`h-2.5 w-2.5 rounded-full ${color}`} />
       <span className="text-muted-foreground">{label}</span>
     </div>

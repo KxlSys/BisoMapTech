@@ -63,61 +63,65 @@ export function Navbar() {
                 location.pathname === link.href ||
                 (link.href !== "/" && location.pathname.startsWith(`${link.href}/`));
               return (
-                <Link key={link.href} to={link.href}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={cn(
-                      "gap-2 text-sm font-medium",
-                      isActive
-                        ? "text-primary bg-primary/10 hover:bg-primary/15"
-                        : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-                    )}
-                  >
-                    <link.icon className="h-4 w-4" />
-                    {link.label}
-                  </Button>
-                </Link>
-              );
-            })}
-            {user && (
-              <Link to="/messages">
                 <Button
-                  variant="ghost"
-                  size="sm"
-                  className={cn(
-                    "relative gap-2 text-sm font-medium",
-                    location.pathname === "/messages"
-                      ? "text-primary bg-primary/10 hover:bg-primary/15"
-                      : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-                  )}
-                >
-                  <MessageSquare className="h-4 w-4" />
-                  Messages
-                  {messagesBadge > 0 && (
-                    <Badge className="absolute -right-1 -top-1 h-4 w-4 items-center justify-center rounded-full p-0 text-[10px] bg-primary text-primary-foreground">
-                      {messagesBadgeLabel}
-                    </Badge>
-                  )}
-                </Button>
-              </Link>
-            )}
-            {profile?.role === "admin" && (
-              <Link to="/admin">
-                <Button
+                  key={link.href}
+                  asChild
                   variant="ghost"
                   size="sm"
                   className={cn(
                     "gap-2 text-sm font-medium",
-                    location.pathname === "/admin"
+                    isActive
                       ? "text-primary bg-primary/10 hover:bg-primary/15"
                       : "text-muted-foreground hover:text-foreground hover:bg-white/5"
                   )}
                 >
+                  <Link to={link.href}>
+                    <link.icon className="h-4 w-4" />
+                    {link.label}
+                  </Link>
+                </Button>
+              );
+            })}
+            {user && (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  "relative gap-2 text-sm font-medium",
+                  location.pathname === "/messages"
+                    ? "text-primary bg-primary/10 hover:bg-primary/15"
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                )}
+              >
+                <Link to="/messages">
+                  <MessageSquare className="h-4 w-4" />
+                  Messages
+                  {messagesBadge > 0 && (
+                    <Badge className="absolute -right-1 -top-1 h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] bg-primary text-primary-foreground">
+                      {messagesBadgeLabel}
+                    </Badge>
+                  )}
+                </Link>
+              </Button>
+            )}
+            {profile?.role === "admin" && (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  "gap-2 text-sm font-medium",
+                  location.pathname === "/admin"
+                    ? "text-primary bg-primary/10 hover:bg-primary/15"
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                )}
+              >
+                <Link to="/admin">
                   <Shield className="h-4 w-4" />
                   Admin
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             )}
           </nav>
 
@@ -161,12 +165,12 @@ export function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Link to="/login">
-                <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
+              <Button asChild className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
+                <Link to="/login">
                   <LogIn className="h-4 w-4" />
                   <span className="hidden sm:inline">Se connecter</span>
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             )}
           </div>
         </div>
@@ -189,7 +193,7 @@ export function Navbar() {
                 <Button variant="ghost" size="sm" className="h-11 w-11 p-0 hover:bg-white/5" aria-label="Menu utilisateur">
                   <Avatar className="h-6 w-6 border border-primary/30">
                     <AvatarImage src={profile?.avatar_url} alt={profile?.full_name} />
-                    <AvatarFallback className="bg-primary/20 text-primary text-[10px]">
+                    <AvatarFallback className="bg-primary/20 text-primary text-xs">
                       {profile?.full_name?.charAt(0) || "U"}
                     </AvatarFallback>
                   </Avatar>
@@ -218,12 +222,12 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Link to="/login">
-              <Button size="sm" className="h-11 gap-2 bg-primary text-primary-foreground text-sm hover:bg-primary/90 font-semibold">
+            <Button asChild className="gap-1.5 bg-primary text-primary-foreground text-sm hover:bg-primary/90 font-semibold px-3">
+              <Link to="/login">
                 <LogIn className="h-3.5 w-3.5" />
-                Connexion
-              </Button>
-            </Link>
+                Se connecter
+              </Link>
+            </Button>
           )}
         </div>
       </header>
@@ -247,7 +251,7 @@ export function Navbar() {
                 )}
               >
                 <link.icon className="h-5 w-5" />
-                <span className="text-[10px] font-medium">{link.label}</span>
+                <span className="text-[11px] font-medium whitespace-nowrap">{link.label}</span>
                 {isActive && (
                   <span className="absolute bottom-0 h-0.5 w-8 rounded-full bg-primary" />
                 )}
@@ -263,9 +267,9 @@ export function Navbar() {
               )}
             >
               <MessageSquare className="h-5 w-5" />
-              <span className="text-[10px] font-medium">Messages</span>
+              <span className="text-[11px] font-medium whitespace-nowrap">Messages</span>
               {messagesBadge > 0 && (
-                <span className="absolute right-4 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+                <span className="absolute right-3 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
                   {messagesBadge > 99 ? "99+" : messagesBadge > 9 ? "9+" : messagesBadgeLabel}
                 </span>
               )}
@@ -280,7 +284,7 @@ export function Navbar() {
               className="flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 text-muted-foreground transition-colors"
             >
               <LogIn className="h-5 w-5" />
-              <span className="text-[10px] font-medium">Connexion</span>
+              <span className="text-[11px] font-medium whitespace-nowrap">Connexion</span>
             </Link>
           )}
         </nav>

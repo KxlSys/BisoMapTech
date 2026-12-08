@@ -46,7 +46,7 @@ function getCategoryBadge(category: string): string {
 
 function PlaceCardSkeleton() {
   return (
-    <div className="rounded-xl border border-white/8 bg-white/5 px-4 py-3 animate-pulse">
+    <div className="glass-panel rounded-xl border border-white/8 px-4 py-3 animate-pulse">
       <div className="h-3.5 w-2/3 rounded bg-white/10 mb-2" />
       <div className="h-3 w-1/3 rounded bg-white/8" />
     </div>
@@ -63,20 +63,20 @@ const MemoizedPlaceListItem = React.memo(({
   <button
     type="button"
     onClick={() => onClick(place.id)}
-    className="w-full rounded-xl border border-white/8 bg-white/5 px-4 py-3 hover:bg-white/8 transition-colors text-left"
+    className="glass-panel w-full rounded-xl border border-white/8 px-4 py-3 hover:bg-white/8 transition-colors text-left"
     aria-label={`Voir les détails de ${place.name}`}
   >
     <p className="text-sm font-semibold text-foreground">{place.name}</p>
     <div className="mt-1.5 flex items-center gap-2 flex-wrap">
       <Badge
         variant="outline"
-        className={cn("text-[10px] py-0 px-1.5 font-medium border", getCategoryBadge(place.category))}
+        className={cn("text-xs py-0 px-2 font-medium border", getCategoryBadge(place.category))}
       >
         {place.category}
       </Badge>
       {place.city && (
-        <span className="text-[11px] text-muted-foreground flex items-center gap-0.5">
-          <MapPin className="h-2.5 w-2.5" />
+        <span className="text-xs text-muted-foreground flex items-center gap-1">
+          <MapPin className="h-3 w-3" />
           {place.city}
         </span>
       )}
@@ -189,19 +189,19 @@ export function PlacesPage() {
               {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-tertiary/70" />}
             </div>
             {user ? (
-              <Link to="/lieux/nouveau">
-                <Button size="sm" variant="ghost" className="h-8 gap-1.5 border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-tertiary">
+              <Button asChild size="sm" variant="ghost" className="h-8 gap-1.5 border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-tertiary">
+                <Link to="/lieux/nouveau">
                   <Plus className="h-3 w-3" />
                   Proposer
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             ) : (
-              <Link to="/login">
-                <Button size="sm" variant="ghost" className="h-8 gap-1.5 border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-muted-foreground">
+              <Button asChild size="sm" variant="ghost" className="h-8 gap-1.5 border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-muted-foreground">
+                <Link to="/login">
                   <LogIn className="h-3 w-3" />
                   Se connecter
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">Espaces tech, coworkings, incubateurs…</p>
@@ -276,11 +276,11 @@ export function PlacesPage() {
 
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-center justify-between border-b border-white/8 px-6 py-3">
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="text-sm font-semibold text-foreground tabular-nums">
               {isLoading ? "Chargement…" : `${places.length} lieu${places.length !== 1 ? "x" : ""}`}
             </h3>
             {places.length > LIST_LIMIT && (
-              <span className="text-[10px] text-muted-foreground/60">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 {LIST_LIMIT} affichés
               </span>
             )}
@@ -320,19 +320,19 @@ export function PlacesPage() {
               ))}
 
               {places.length > LIST_LIMIT && !isLoading && (
-                <p className="py-2 text-center text-[11px] text-muted-foreground/60">
+                <p className="py-2 text-center text-xs text-muted-foreground tabular-nums">
                   + {places.length - LIST_LIMIT} autres résultats, affinez la recherche
                 </p>
               )}
 
               {!isLoading && !fetchError && places.length === 0 && (
                 <div className="py-8 text-center space-y-3">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-                    <MapPin className="h-5 w-5 text-muted-foreground/50" />
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+                    <MapPin className="h-5 w-5 text-muted-foreground" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Aucun résultat</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground/60">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {hasActiveFilters ? "Modifiez ou réinitialisez les filtres" : "Aucun lieu enregistré pour l'instant"}
                     </p>
                   </div>
@@ -345,12 +345,12 @@ export function PlacesPage() {
                     </button>
                   )}
                   {user && (
-                    <Link to="/lieux/nouveau" className="block">
-                      <Button size="sm" variant="ghost" className="gap-1.5 border border-white/10 bg-white/5 text-xs text-tertiary">
+                    <Button asChild size="sm" variant="ghost" className="gap-1.5 border border-white/10 bg-white/5 text-xs text-tertiary">
+                      <Link to="/lieux/nouveau">
                         <Plus className="h-3 w-3" />
                         Proposer ce lieu
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   )}
                 </div>
               )}
@@ -366,11 +366,11 @@ export function PlacesPage() {
         )}
       >
         <div className="absolute left-4 top-4 z-[1000] pointer-events-auto">
-          <div className="glass-panel rounded-2xl border border-white/15 px-5 py-4 shadow-2xl hover:border-white/20 transition-colors">
+          <div className="glass-panel rounded-xl border border-white/15 px-5 py-4 hover:border-white/20 transition-colors">
             <h1 className="text-xl font-bold text-foreground leading-tight md:text-2xl">
               Carte des lieux
             </h1>
-            <p className="mt-1 text-sm font-semibold text-tertiary">
+            <p className="mt-1 text-sm font-semibold text-tertiary tabular-nums">
               {places.length} lieu{places.length !== 1 ? "x" : ""} sur la carte
             </p>
           </div>
@@ -379,7 +379,7 @@ export function PlacesPage() {
         <div className="absolute right-4 top-4 z-[1000] hidden flex-col gap-2 md:flex">
           <button
             onClick={() => leafletMapRef.current?.setView([-2.8, 15.2], 6)}
-            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground shadow-lg transition-all hover:border-tertiary/60 hover:text-tertiary hover:scale-105 active:scale-95"
+            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground transition-all hover:border-tertiary/60 hover:text-tertiary hover:scale-105 active:scale-95"
             aria-label="Recentrer la carte"
           >
             <Locate className="h-4 w-4" />
@@ -388,19 +388,19 @@ export function PlacesPage() {
 
         <div className="absolute bottom-20 left-4 z-[1000] pointer-events-auto md:hidden">
           {user ? (
-            <Link to="/lieux/nouveau">
-              <Button size="sm" className="gap-2 bg-tertiary text-background hover:bg-tertiary/90 font-semibold shadow-lg">
+            <Button asChild size="sm" className="gap-2 bg-tertiary text-background hover:bg-tertiary/90 font-semibold">
+              <Link to="/lieux/nouveau">
                 <Plus className="h-3.5 w-3.5" />
                 Proposer
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           ) : (
-            <Link to="/login">
-              <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-lg">
+            <Button asChild size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
+              <Link to="/login">
                 <LogIn className="h-3.5 w-3.5" />
                 Se connecter
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           )}
         </div>
 
@@ -416,7 +416,7 @@ export function PlacesPage() {
         <div className="absolute bottom-6 left-1/2 z-[1000] -translate-x-1/2 md:hidden">
           <Button
             onClick={() => setMobileView(mobileView === "map" ? "list" : "map")}
-            className="glass-panel flex h-11 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-5 text-xs font-bold text-foreground shadow-2xl backdrop-blur-xl hover:border-tertiary/40 hover:text-tertiary active:scale-95 transition-all"
+            className="glass-panel flex h-11 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-5 text-xs font-bold text-foreground backdrop-blur-xl hover:border-tertiary/40 hover:text-tertiary active:scale-95 transition-all"
           >
             {mobileView === "map" ? (
               <>

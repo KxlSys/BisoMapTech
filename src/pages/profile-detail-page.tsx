@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   MapPin,
@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Flame,
   Zap,
+  RotateCcw,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { GitHubIcon } from "@/components/icons/brand-icons";
@@ -45,6 +46,7 @@ function isRecentlyActive(lastSeenAt?: string): boolean {
 
 function formatMemberSince(createdAt: string): string {
   const d = new Date(createdAt);
+  if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 }
 
@@ -77,33 +79,13 @@ function GithubHeatmap({ githubUsername }: { githubUsername: string | null }) {
   );
 }
 
-function generateHeatmap(seed: string) {
-  let x = 0;
-  for (let i = 0; i < seed.length; i++) {
-    x = (x * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-  const next = () => {
-    x ^= x << 13;
-    x ^= x >>> 17;
-    x ^= x << 5;
-    return x >>> 0;
-  };
-
-  const cells: { week: number; day: number; level: number }[] = [];
-  for (let week = 0; week < 26; week++) {
-    for (let day = 0; day < 7; day++) {
-      cells.push({ week, day, level: next() % 5 });
-    }
-  }
-  return cells;
-}
-
 export function ProfileDetailPage() {
   const { username } = useParams<{ username: string }>();
   const { user } = useAuthStore();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [repos, setRepos] = useState<Repository[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("biographie");
 
 
@@ -111,47 +93,77 @@ export function ProfileDetailPage() {
   // d'aperçu passent, eux, par la fonction edge `api/share-preview`.
   usePageMeta(useMemo(() => (profile ? buildProfileMeta(profile) : null), [profile]));
 
-  // ⚡ Bolt: Convert O(N) array search inside double loop to O(1) Map lookup.
-  const heatmapMap = useMemo(() => {
-    const seed = profile?.id || username || "anonymous";
-    const cells = generateHeatmap(seed);
-    const map = new Map<string, number>();
-    for (let i = 0; i < cells.length; i++) {
-      const c = cells[i];
-      map.set(`${c.week}-${c.day}`, c.level);
-    }
-    return map;
-  }, [profile?.id, username]);
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const profileData = await fetchProfileByUsername(username!);
-        // Une adresse qui ne correspond à personne doit afficher « profil
-        // introuvable », jamais un contributeur inventé.
-        if (profileData) {
-          setProfile(profileData);
-          const repoData = await fetchRepositories(profileData.id);
-          setRepos(repoData);
-        }
-      } catch (err) {
-        console.error("Chargement du profil impossible:", err);
+  const fetchData = useCallback(async () => {
+    if (!username) return;
+    setIsLoading(true);
+    setLoadError(false);
+    try {
+      const profileData = await fetchProfileByUsername(username);
+      // Une adresse qui ne correspond à personne doit afficher « profil
+      // introuvable », jamais un contributeur inventé.
+      if (profileData) {
+        setProfile(profileData);
+        const repoData = await fetchRepositories(profileData.id);
+        setRepos(repoData);
+      } else {
+        setProfile(null);
+        setRepos([]);
       }
+    } catch (err) {
+      console.error("Chargement du profil impossible:", err);
+      setLoadError(true);
+    } finally {
       setIsLoading(false);
     }
-    fetchData();
   }, [username]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   if (isLoading) {
     return (
       <div className="mx-auto max-w-6xl p-4 pb-24 md:pb-8">
         <Skeleton className="mb-6 h-8 w-28 rounded-lg" />
         <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-          <Skeleton className="h-[520px] rounded-2xl" />
+          <Skeleton className="h-[520px] rounded-xl" />
           <div className="space-y-4">
-            <Skeleton className="h-48 rounded-2xl" />
-            <Skeleton className="h-48 rounded-2xl" />
+            <Skeleton className="h-48 rounded-xl" />
+            <Skeleton className="h-48 rounded-xl" />
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <p className="text-lg font-semibold text-foreground">
+          Impossible de charger ce profil
+        </p>
+        <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+          La connexion au serveur a échoué. Vérifiez votre réseau, puis réessayez.
+        </p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <Button
+            variant="ghost"
+            onClick={fetchData}
+            className="gap-2 border border-white/15 bg-white/5 hover:bg-white/8"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Réessayer
+          </Button>
+          <Button
+            variant="ghost"
+            className="gap-2 border border-white/15 bg-white/5 hover:bg-white/8"
+            asChild
+          >
+            <Link to="/contributeurs">
+              <ArrowLeft className="h-4 w-4" />
+              Retour aux contributeurs
+            </Link>
+          </Button>
         </div>
       </div>
     );
@@ -159,14 +171,21 @@ export function ProfileDetailPage() {
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-3xl p-4 text-center">
-        <p className="text-lg font-medium text-muted-foreground">Profil introuvable</p>
-        <Link to="/contributeurs">
-          <Button variant="ghost" className="mt-4 gap-2">
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <p className="text-lg font-semibold text-foreground">Profil introuvable</p>
+        <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+          Ce profil n&apos;existe pas ou a été supprimé.
+        </p>
+        <Button
+          variant="ghost"
+          className="mt-5 gap-2 border border-white/15 bg-white/5 hover:bg-white/8"
+          asChild
+        >
+          <Link to="/contributeurs">
             <ArrowLeft className="h-4 w-4" />
             Retour aux contributeurs
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
     );
   }
@@ -174,6 +193,7 @@ export function ProfileDetailPage() {
   const isOwnProfile = user?.id === profile.id;
   const githubUsername = extractGithubUsername(profile.github_url);
   const active = isRecentlyActive(profile.last_seen_at);
+  const memberSinceLabel = formatMemberSince(profile.created_at);
 
   const TABS: { id: Tab; label: string }[] = [
     { id: "biographie", label: "Biographie" },
@@ -187,23 +207,24 @@ export function ProfileDetailPage() {
       {isOwnProfile && <ProfileCompletionBanner profile={profile} />}
 
       {/* Back */}
-      <Link to="/contributeurs">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mb-5 gap-2 text-muted-foreground hover:text-foreground hover:bg-white/5"
-        >
+      <Button
+        variant="ghost"
+        size="sm"
+        className="mb-5 gap-2 text-muted-foreground hover:text-foreground hover:bg-white/5"
+        asChild
+      >
+        <Link to="/contributeurs">
           <ArrowLeft className="h-4 w-4" />
           Retour
-        </Button>
-      </Link>
+        </Link>
+      </Button>
 
       {/* ===== DESKTOP LAYOUT ===== */}
       <div className="hidden lg:grid lg:grid-cols-[340px_1fr] lg:gap-6">
         {/* Left panel */}
         <aside className="flex flex-col gap-4">
           {/* Identity card */}
-          <div className="glass-panel overflow-hidden rounded-2xl border border-white/10">
+          <div className="glass-panel overflow-hidden rounded-xl border border-white/10">
             <div className="relative h-20 w-full bg-gradient-to-b from-primary/20 via-primary/8 to-transparent" />
 
             <div className="relative -mt-12 flex flex-col items-center px-6 pb-6">
@@ -221,7 +242,7 @@ export function ProfileDetailPage() {
 
               <div className="text-center">
                 <h1 className="text-xl font-bold text-foreground">{profile.full_name}</h1>
-                <p className="mt-0.5 text-xs text-muted-foreground/60">@{profile.username}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">@{profile.username}</p>
                 <p className="mt-1 text-sm font-semibold text-primary">
                   {ROLE_TYPE_LABELS[profile.role_type]}
                 </p>
@@ -234,11 +255,11 @@ export function ProfileDetailPage() {
               {/* Status badges */}
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {active && (
-                  <span className="flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                  <span className="flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                     <Flame className="h-3 w-3" /> Contributeur Actif
                   </span>
                 )}
-                <span className="flex items-center gap-1 rounded-full border border-tertiary/30 bg-tertiary/10 px-2.5 py-0.5 text-[11px] font-semibold text-tertiary">
+                <span className="flex items-center gap-1 rounded-full border border-tertiary/30 bg-tertiary/10 px-2.5 py-0.5 text-xs font-semibold text-tertiary">
                   <Zap className="h-3 w-3" /> {EXPERIENCE_LABELS[profile.experience_level]}
                 </span>
               </div>
@@ -282,7 +303,7 @@ export function ProfileDetailPage() {
 
           {/* Bio card */}
           {profile.bio && (
-            <div className="glass-panel rounded-2xl border border-white/10 p-5">
+            <div className="glass-panel rounded-xl border border-white/10 p-5">
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 À propos
               </h3>
@@ -291,7 +312,7 @@ export function ProfileDetailPage() {
           )}
 
           {/* Member info card */}
-          <div className="glass-panel rounded-2xl border border-white/10 p-5">
+          <div className="glass-panel rounded-xl border border-white/10 p-5">
             <div className="mb-3 flex items-center gap-2">
               <Calendar className="h-4 w-4 text-primary" />
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -302,7 +323,7 @@ export function ProfileDetailPage() {
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Membre depuis</span>
                 <span className="text-foreground font-medium">
-                  {formatMemberSince(profile.created_at)}
+                  {memberSinceLabel || "-"}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -322,7 +343,7 @@ export function ProfileDetailPage() {
 
           {/* Compétences */}
           {profile.tech_stack.length > 0 && (
-            <div className="glass-panel rounded-2xl border border-white/10 p-5">
+            <div className="glass-panel rounded-xl border border-white/10 p-5">
               <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Compétences
               </h3>
@@ -343,65 +364,33 @@ export function ProfileDetailPage() {
         {/* Right panel */}
         <div className="flex flex-col gap-4">
           {/* Contribution heatmap */}
-          <div className="glass-panel rounded-2xl border border-white/10 p-5">
+          <div className="glass-panel rounded-xl border border-white/10 p-5">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-primary" />
-                <h2 className="text-sm font-semibold">Activité de Contribution</h2>
+                <h2 className="text-sm font-semibold">Activité GitHub</h2>
               </div>
-              <span className="text-[11px] text-muted-foreground">6 derniers mois</span>
-            </div>
-            <div className="overflow-x-auto">
-              <div className="flex gap-0.5 min-w-0">
-                {Array.from({ length: 26 }).map((_, week) => (
-                  <div key={week} className="flex flex-col gap-0.5">
-                    {Array.from({ length: 7 }).map((_, day) => {
-                      const level = heatmapMap.get(`${week}-${day}`) ?? 0;
-                      return (
-                        <div
-                          key={day}
-                          className="h-2.5 w-2.5 rounded-sm"
-                          style={{
-                            background: level === 0
-                              ? "oklch(1 0 0 / 6%)"
-                              : `oklch(0.82 ${0.06 + level * 0.025} 155 / ${0.3 + level * 0.18})`,
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
+              {githubUsername && (
+                <span className="text-xs text-muted-foreground">@{githubUsername}</span>
+              )}
             </div>
 
             <GithubHeatmap githubUsername={githubUsername} />
 
             <div className="mt-3 flex items-center gap-4">
-              <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
                 <GitBranch className="h-3 w-3" />
                 {repos.length > 0 ? `${repos.length}+` : repos.length} repos
               </div>
-              <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
                 <Star className="h-3 w-3" />
                 {repos.reduce((sum, r) => sum + (r.stars || 0), 0)} étoiles
               </div>
-              <div className="ml-auto flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                <span>Moins</span>
-                {[0, 1, 2, 3, 4].map((l) => (
-                  <div key={l} className="h-2 w-2 rounded-sm"
-                    style={{ background: l === 0 ? "oklch(1 0 0 / 6%)" : `oklch(0.82 ${0.06 + l * 0.025} 155 / ${0.3 + l * 0.18})` }}
-                  />
-                ))}
-                <span>Plus</span>
-              </div>
             </div>
-            <p className="mt-3 text-[11px] text-muted-foreground">
-              Indicateur visuel (bêta) : ce graphique donne une tendance, pas une mesure exacte.
-            </p>
           </div>
 
           {/* Professional Journey */}
-          <div className="glass-panel rounded-2xl border border-white/10 p-5">
+          <div className="glass-panel rounded-xl border border-white/10 p-5">
             <div className="mb-4 flex items-center gap-2">
               <Calendar className="h-4 w-4 text-primary" />
               <h2 className="text-sm font-semibold">Parcours Professionnel</h2>
@@ -410,12 +399,18 @@ export function ProfileDetailPage() {
               <div className="absolute left-0 top-1 bottom-0 w-px bg-gradient-to-b from-primary/60 via-primary/20 to-transparent" />
               <div className="relative">
                 <div className="absolute -left-[25px] top-1 h-3 w-3 rounded-full border-2 border-primary bg-background" />
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="text-xs font-semibold text-foreground">{ROLE_TYPE_LABELS[profile.role_type] || "Spécialiste tech"}</span>
-                  <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0 text-[10px] text-primary">En poste</span>
+                  <span className="rounded-full border border-tertiary/30 bg-tertiary/10 px-2 py-0.5 text-xs text-tertiary">
+                    {EXPERIENCE_LABELS[profile.experience_level] || "Actif"}
+                  </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground">2021 – Présent &bull; Congo-Brazzaville</p>
-                <p className="mt-1 text-xs text-muted-foreground/70">
+                <p className="text-xs text-muted-foreground">
+                  {memberSinceLabel ? `Membre depuis ${memberSinceLabel}` : "Membre BisoMapTech"}
+                  {" · "}
+                  {profile.city || "Congo-Brazzaville"}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
                   {profile.tech_stack.length > 0
                     ? `Travaille principalement avec ${profile.tech_stack.slice(0, 3).join(", ")}.`
                     : "Stack en cours de formalisation."}
@@ -426,7 +421,7 @@ export function ProfileDetailPage() {
 
           {/* Featured Projects */}
           {repos.length > 0 && (
-            <div className="glass-panel rounded-2xl border border-white/10 p-5">
+            <div className="glass-panel rounded-xl border border-white/10 p-5">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Code2 className="h-4 w-4 text-primary" />
@@ -437,7 +432,7 @@ export function ProfileDetailPage() {
                     href={sanitizeUrl(profile.github_url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors"
+                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
                   >
                     Voir tout <ChevronRight className="h-3 w-3" />
                   </a>
@@ -460,14 +455,14 @@ export function ProfileDetailPage() {
                       <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
                         {repo.name}
                       </span>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40 mt-0.5" />
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
                     </div>
                     {repo.description && (
-                      <p className="mb-3 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">
+                      <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                         {repo.description}
                       </p>
                     )}
-                    <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       {repo.language && (
                         <div className="flex items-center gap-1">
                           <span className="h-2 w-2 rounded-full bg-primary/60" />
@@ -475,7 +470,7 @@ export function ProfileDetailPage() {
                         </div>
                       )}
                       {repo.stars > 0 && (
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1 tabular-nums">
                           <Star className="h-3 w-3" />
                           {repo.stars}
                         </div>
@@ -492,7 +487,7 @@ export function ProfileDetailPage() {
 
       {/* ===== MOBILE LAYOUT ===== */}
       <div className="lg:hidden">
-        <div className="glass-panel rounded-2xl border border-white/10 p-5 mb-4">
+        <div className="glass-panel rounded-xl border border-white/10 p-5 mb-4">
           <div className="flex items-start gap-4">
             <div className="relative shrink-0">
               <Avatar className="h-16 w-16 border-2 border-primary/40">
@@ -508,9 +503,9 @@ export function ProfileDetailPage() {
 
             <div className="flex-1 min-w-0">
               <h1 className="text-base font-bold text-foreground truncate">{profile.full_name}</h1>
-              <p className="text-[11px] text-muted-foreground/60">@{profile.username}</p>
+              <p className="text-xs text-muted-foreground">@{profile.username}</p>
               <p className="text-xs font-medium text-primary">{ROLE_TYPE_LABELS[profile.role_type]}</p>
-              <div className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+              <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                 <MapPin className="h-3 w-3 shrink-0" />
                 {profile.city || "Congo"}
                 <span className="text-white/20 mx-0.5">·</span>
@@ -524,19 +519,19 @@ export function ProfileDetailPage() {
               <p className="text-base font-bold text-foreground tabular-nums">
                 {repos.length > 0 ? `${repos.length}+` : "-"}
               </p>
-              <p className="text-[10px] text-muted-foreground">Projets</p>
+              <p className="text-xs text-muted-foreground">Projets</p>
             </div>
             <div className="rounded-lg border border-white/10 bg-white/5 py-2 text-center">
               <p className="text-base font-bold text-foreground tabular-nums">
                 {repos.reduce((s, r) => s + (r.stars || 0), 0) || "-"}
               </p>
-              <p className="text-[10px] text-muted-foreground">Étoiles</p>
+              <p className="text-xs text-muted-foreground">Étoiles</p>
             </div>
             <div className="rounded-lg border border-white/10 bg-white/5 py-2 text-center">
               <p className="text-base font-bold text-foreground tabular-nums">
                 {profile.tech_stack.length || "-"}
               </p>
-              <p className="text-[10px] text-muted-foreground">Compétences</p>
+              <p className="text-xs text-muted-foreground">Compétences</p>
             </div>
           </div>
 
@@ -643,7 +638,7 @@ export function ProfileDetailPage() {
           <div className="space-y-3">
             {repos.length === 0 ? (
               <div className="glass-panel rounded-xl border border-white/10 py-10 text-center">
-                <Code2 className="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
+                <Code2 className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">Aucun projet disponible</p>
               </div>
             ) : (
@@ -660,14 +655,14 @@ export function ProfileDetailPage() {
                 >
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <span className="text-sm font-semibold text-foreground">{repo.name}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40 mt-0.5" />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
                   </div>
                   {repo.description && (
                     <p className="mb-2 text-xs text-muted-foreground line-clamp-2">
                       {repo.description}
                     </p>
                   )}
-                  <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     {repo.language && (
                       <div className="flex items-center gap-1">
                         <span className="h-2 w-2 rounded-full bg-primary/60" />
@@ -675,7 +670,7 @@ export function ProfileDetailPage() {
                       </div>
                     )}
                     {repo.stars > 0 && (
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 tabular-nums">
                         <Star className="h-3 w-3" />
                         {repo.stars}
                       </div>

@@ -18,6 +18,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-map-accent: var(--map-accent);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -54,6 +56,8 @@
     --primary-foreground: oklch(0.15 0.03 155);
     --secondary: oklch(0.18 0.03 235);
     --secondary-foreground: oklch(0.85 0.01 240);
+    --tertiary: oklch(0.76 0.14 205);
+    --map-accent: oklch(0.78 0.14 162);
     --muted: oklch(0.18 0.02 235);
     --muted-foreground: oklch(0.71 0.015 240);
     --accent: oklch(0.22 0.04 235);
@@ -85,8 +89,22 @@
     @apply border-border;
   }
 
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.32 0.015 240) transparent;
+  }
+
   html, body {
     overflow-x: clip;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  :is(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 
   body {
