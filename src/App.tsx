@@ -133,16 +133,17 @@ function LoadingFallback() {
 function NotFoundPage() {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 pb-24 pt-16 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-        <MapPin className="h-7 w-7 text-muted-foreground/40" />
-      </div>
-      <h1 className="text-xl font-bold text-foreground">Page introuvable</h1>
+      <p className="text-sm font-semibold tracking-wider text-primary">Erreur 404</p>
+      <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+        <MapPin className="h-5 w-5 text-primary" aria-hidden="true" />
+        Page introuvable
+      </h1>
       <p className="text-sm text-muted-foreground">
         Cette adresse n'existe pas ou a été déplacée.
       </p>
       <Link
         to="/"
-        className="mt-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-foreground hover:bg-white/8 transition-colors"
+        className="mt-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
       >
         Retour à l'accueil
       </Link>

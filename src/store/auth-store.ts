@@ -59,7 +59,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         await get().fetchUnreadMessages();
         await get().fetchPendingRequests();
       } else {
-        // No session — mark profile as "loaded" so guarded routes don't hang.
+        // No session : mark profile as "loaded" so guarded routes don't hang.
         set({ profileLoaded: true });
       }
 
@@ -195,7 +195,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       set({ unreadMessages: count ?? 0 });
     } catch (error) {
-      // Non-blocking — keep previous count.
+      // Non-blocking : keep previous count.
       console.warn("fetchUnreadMessages failed:", error);
     }
   },
@@ -207,7 +207,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       set({ pendingRequests: await countIncomingRequests(user.id) });
     } catch (error) {
-      // Non-blocking — keep previous count.
+      // Non-blocking : keep previous count.
       console.warn("fetchPendingRequests failed:", error);
     }
   },

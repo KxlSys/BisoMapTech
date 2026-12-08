@@ -47,7 +47,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 // Built from the canonical role list so every discipline on the platform
-// (systèmes, cybersécurité, support, design, hardware…) is filterable — not
+// (systèmes, cybersécurité, support, design, hardware…) is filterable : not
 // just the web/app dev roles.
 const ROLE_FILTER_OPTIONS = [
   { value: "all", label: "Tous" },
@@ -63,7 +63,7 @@ const PRIORITY_STYLE: Record<string, string> = {
 };
 
 const PRIORITY_DOT: Record<string, string> = {
-  "Priorité Haute": "bg-primary shadow-[0_0_6px_rgba(78,222,163,0.7)]",
+  "Priorité Haute": "bg-primary",
   "Long Terme": "bg-tertiary",
   Actif: "bg-orange-400",
   Urgent: "bg-red-400",
@@ -84,9 +84,9 @@ function relativeTime(iso: string): string {
 
 export function MatchingPage() {
   usePageMeta({
-    title: "Matching — BisoMapTech",
+    title: "Matching | BisoMapTech",
     description:
-      "Trouvez les profils et les projets qui correspondent à votre stack et à votre ville.",
+      "Trouvez les profils et les projets qui correspondent à vos compétences et à votre ville.",
   });
 
   const { user, profile, signInWithGitHub } = useAuthStore();
@@ -139,7 +139,7 @@ export function MatchingPage() {
           <Link to="/projet/nouveau">
             <Button
               size="sm"
-              className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-[0_4px_16px_rgba(78,222,163,0.2)]"
+              className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
             >
               <Briefcase className="h-4 w-4" />
               Déposer un Projet
@@ -371,9 +371,7 @@ const TalentCard = React.memo(function TalentCard({ match, isLoggedIn }: { match
   const { profile, score, reasons } = match;
 
   return (
-    <div className="glass-panel group relative flex flex-col overflow-hidden rounded-xl border border-white/10 p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_8px_32px_rgba(78,222,163,0.08)]">
-      <div className="absolute left-0 top-0 h-full w-0.5 bg-gradient-to-b from-map-accent to-primary opacity-0 transition-opacity group-hover:opacity-100" />
-
+    <div className="glass-panel group relative flex flex-col overflow-hidden rounded-xl border border-white/10 p-5 transition-colors hover:border-primary/40">
       <div className="flex items-start gap-3">
         <div className="relative shrink-0">
           <Avatar className="h-12 w-12 border-2 border-white/10 transition-colors group-hover:border-primary/40">
@@ -384,10 +382,7 @@ const TalentCard = React.memo(function TalentCard({ match, isLoggedIn }: { match
           </Avatar>
           {profile.open_to_collaboration && (
             <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-background bg-background">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
+              <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
           )}
         </div>
@@ -679,9 +674,7 @@ const ProjectCard = React.memo(function ProjectCard({
   const dotClass = PRIORITY_DOT[priority] ?? PRIORITY_DOT["Ouvert"];
 
   return (
-    <div className="glass-panel group relative flex flex-col overflow-hidden rounded-xl border border-white/10 p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_8px_32px_rgba(78,222,163,0.08)]">
-      <div className="absolute right-0 top-0 h-24 w-24 rounded-bl-full bg-primary/5 transition-transform duration-300 group-hover:scale-110" />
-
+    <div className="glass-panel group relative flex flex-col overflow-hidden rounded-xl border border-white/10 p-5 transition-colors hover:border-primary/40">
       <div className="relative flex flex-col gap-3 flex-1">
         {/* Header */}
         <div className="flex items-start justify-between gap-2">
@@ -693,7 +686,7 @@ const ProjectCard = React.memo(function ProjectCard({
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5">
             <div className={`flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[11px] font-semibold ${priorityClass}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${dotClass} animate-pulse`} />
+              <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
               {priority}
             </div>
             {score !== undefined && (

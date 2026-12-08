@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, X, Rocket, FileText, LogIn } from "lucide-react";
+import { ArrowLeft, Plus, X, Rocket, FileText } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/store/auth-store";
@@ -96,7 +97,7 @@ export function ProjectNewPage() {
     }
   }
 
-  // Not logged in — show auth gate
+  // Not logged in: show auth gate
   if (!user) {
     return (
       <div className="mx-auto flex max-w-lg flex-col items-center justify-center gap-6 px-4 py-24 text-center">
@@ -106,14 +107,14 @@ export function ProjectNewPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Déposer un Projet</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Connectez-vous pour publier votre projet et être mis en relation avec les meilleurs talents tech congolais.
+            Connectez-vous pour publier votre projet et être mis en relation avec les talents tech congolais.
           </p>
         </div>
         <Button
           onClick={signInWithGitHub}
           className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
         >
-          <LogIn className="h-4 w-4" />
+          <GitHubIcon className="h-4 w-4" />
           Se connecter avec GitHub
         </Button>
         <Link to="/matching?vue=projets" className="text-xs text-muted-foreground hover:text-primary transition-colors">
@@ -149,7 +150,7 @@ export function ProjectNewPage() {
           {/* Ambient glow */}
           <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/10 blur-2xl" />
 
-          {/* Section 1 — Core Details */}
+          {/* Section 1 : Core Details */}
           <div className="relative z-10 mb-8 border-b border-white/8 pb-8">
             <h2 className="mb-5 text-base font-semibold text-muted-foreground">
               Informations Générales
@@ -185,7 +186,7 @@ export function ProjectNewPage() {
             </div>
           </div>
 
-          {/* Section 2 — Technical & Scope */}
+          {/* Section 2 : Technical & Scope */}
           <div className="relative z-10 mb-8 border-b border-white/8 pb-8">
             <h2 className="mb-5 text-base font-semibold text-muted-foreground">
               Stack Technique & Portée
@@ -283,7 +284,7 @@ export function ProjectNewPage() {
             </div>
           </div>
 
-          {/* Section 3 — Collaboration Preferences */}
+          {/* Section 3 : Collaboration Preferences */}
           <div className="relative z-10">
             <h2 className="mb-5 text-base font-semibold text-muted-foreground">
               Préférences de Collaboration

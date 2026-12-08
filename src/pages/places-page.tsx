@@ -86,7 +86,7 @@ const MemoizedPlaceListItem = React.memo(({
 
 export function PlacesPage() {
   usePageMeta({
-    title: "Lieux tech — BisoMapTech",
+    title: "Lieux tech | BisoMapTech",
     description:
       "Espaces de coworking, écoles, communautés et entreprises tech en République du Congo.",
   });
@@ -321,7 +321,7 @@ export function PlacesPage() {
 
               {places.length > LIST_LIMIT && !isLoading && (
                 <p className="py-2 text-center text-[11px] text-muted-foreground/60">
-                  + {places.length - LIST_LIMIT} autres résultats — affinez la recherche
+                  + {places.length - LIST_LIMIT} autres résultats, affinez la recherche
                 </p>
               )}
 
