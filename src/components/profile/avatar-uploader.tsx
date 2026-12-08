@@ -6,7 +6,7 @@ import { uploadAvatar, AvatarUploadError } from "@/lib/profile-service";
 import { cn } from "@/lib/utils";
 
 interface AvatarUploaderProps {
-  /** Current Supabase user id — used as the storage folder. */
+  /** Current Supabase user id : used as the storage folder. */
   userId: string;
   /** Current avatar URL (if any). */
   value?: string;
@@ -108,16 +108,13 @@ export function AvatarUploader({
         )}
         onClick={pickFile}
       >
-        {/* Sleek Gradient Glowing Halo on Hover */}
-        <div className="absolute inset-0 -m-1.5 rounded-full bg-gradient-to-tr from-primary/30 to-tertiary/30 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        
-        {/* Double-Ring Border Container */}
+        {/* Border Container */}
         <div 
           className={cn(
-            "relative h-28 w-28 rounded-full border p-1 transition-all duration-300",
+            "relative h-28 w-28 rounded-full border p-1 transition-colors duration-200",
             value 
-              ? "border-primary/40 bg-primary/5 shadow-[0_0_20px_rgba(78,222,163,0.15)]" 
-              : "border-white/10 bg-white/3 group-hover:border-white/20"
+              ? "border-primary/40 bg-primary/5" 
+              : "border-white/10 bg-white/3 group-hover:border-white/25"
           )}
         >
           <Avatar className="h-full w-full border border-white/5 overflow-hidden transition-all duration-300">

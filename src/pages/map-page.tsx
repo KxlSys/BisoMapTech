@@ -17,7 +17,7 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 
 export function MapPage() {
   usePageMeta({
-    title: "Carte des talents tech — BisoMapTech",
+    title: "Carte des talents tech | BisoMapTech",
     description:
       "Explorez la carte interactive des développeurs, sysadmins, data et designers de la République du Congo.",
   });
@@ -166,7 +166,7 @@ export function MapPage() {
                       ? "Aucun talent dans cette zone"
                       : "Aucun résultat"}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground/60">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {error
                       ? "Vérifiez votre connexion, puis réessayez."
                       : searchInArea && listProfiles.length > 0
@@ -212,7 +212,7 @@ export function MapPage() {
         {/* Apply filters CTA */}
         <div className="flex-shrink-0 border-t border-white/8 p-4 md:hidden">
           <Button
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_4px_16px_oklch(0.82_0.16_155/25%)] active:scale-95"
+            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
             size="default"
             onClick={() => setMobileView("map")}
           >
@@ -228,18 +228,15 @@ export function MapPage() {
           mobileView === "map" ? "flex flex-col" : "hidden md:flex md:flex-col"
         )}
       >
-        {/* Floating map header — z-index > Leaflet's 400 */}
+        {/* Floating map header (z-index > Leaflet's 400) */}
         <div className="absolute left-4 top-4 z-[1000] pointer-events-auto">
-          <div className="glass-panel rounded-2xl border border-white/15 px-5 py-4 shadow-2xl hover:border-white/20 transition-colors">
+          <div className="glass-panel rounded-2xl border border-white/15 px-5 py-4 hover:border-white/20 transition-colors">
             <h1 className="text-xl font-bold text-foreground leading-tight md:text-2xl">
               Carte de la communauté tech
             </h1>
             <div className="mt-1 flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
-              <p className="text-sm font-semibold text-primary">
+              <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
+              <p className="text-sm font-semibold text-primary tabular-nums">
                 {profiles.length} contributeur{profiles.length !== 1 ? "s" : ""} au Congo
               </p>
             </div>
@@ -280,13 +277,13 @@ export function MapPage() {
           </div>
         </div>
 
-        {/* Join CTA (bottom-left) — only shown when not logged in */}
+        {/* Join CTA (bottom-left), only shown when not logged in */}
         {!user && (
           <div className="absolute bottom-4 left-4 z-[1000] pointer-events-auto">
             <Link to="/login">
               <Button
                 size="sm"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold shadow-[0_4px_16px_oklch(0.82_0.16_155/30%)]"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold"
               >
                 <MapPin className="h-3.5 w-3.5" />
                 Rejoindre la communauté
@@ -335,7 +332,7 @@ export function MapPage() {
           </button>
         </div>
 
-        {/* Map component — full fill */}
+        {/* Map component (full fill) */}
         <div className="h-full w-full">
           <CongoMap
             profiles={profiles}

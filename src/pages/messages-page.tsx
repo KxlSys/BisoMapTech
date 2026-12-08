@@ -514,14 +514,14 @@ export function MessagesPage() {
         const serverPublicKey = profile?.e2ee_public_key || null;
         const hasLocal = await hasE2EELocalKey();
 
-        // Cas 1 — Aucune identité E2EE n'existe encore sur le serveur.
+        // Cas 1 : Aucune identité E2EE n'existe encore sur le serveur.
         if (!serverPublicKey) {
           if (!hasLocal) {
             // Tout premier appareil de l'utilisateur : création initiale des clés.
             setE2eeSetupOpen(true);
           } else {
             // On possède une clé locale mais le serveur a perdu la clé publique :
-            // on republie NOTRE clé publique locale (non destructif — ré-établit
+            // on republie NOTRE clé publique locale (non destructif : ré-établit
             // simplement l'identité à partir de la clé déjà présente sur l'appareil).
             const localPub = await getLocalPublicKeyJWK();
             if (localPub) {
@@ -534,7 +534,7 @@ export function MessagesPage() {
           return;
         }
 
-        // Cas 2 — Une identité existe déjà sur le serveur.
+        // Cas 2 : Une identité existe déjà sur le serveur.
         // RÈGLE D'OR : on ne génère JAMAIS une nouvelle paire de clés ici, car cela
         // écraserait la clé publique partagée et rendrait tout l'historique (et les
         // futurs messages reçus sur les autres appareils) impossible à déchiffrer.
@@ -544,7 +544,7 @@ export function MessagesPage() {
           return;
         }
 
-        // Cas 3 — Une clé locale existe : on vérifie qu'elle correspond bien à
+        // Cas 3 : Une clé locale existe : on vérifie qu'elle correspond bien à
         // l'identité publiée sur le serveur. Si elle diverge (clé obsolète issue
         // d'une ancienne réinitialisation), on propose la récupération SANS rien écraser.
         const localPub = await getLocalPublicKeyJWK();
@@ -634,7 +634,7 @@ export function MessagesPage() {
     })();
   }, [isLoading, toParam, user, conversations]);
 
-  // Supabase Realtime — live messages + connection changes
+  // Supabase Realtime : live messages + connection changes
   useEffect(() => {
     if (!user) return;
 
@@ -1546,7 +1546,7 @@ export function MessagesPage() {
                         {conv.partnerName}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {conv.hasMessages ? conv.lastMessage : "Nouvelle connexion — démarrez la conversation"}
+                        {conv.hasMessages ? conv.lastMessage : "Nouvelle connexion : démarrez la conversation"}
                       </p>
                     </div>
                     {conv.hasMessages && (
@@ -1734,10 +1734,10 @@ export function MessagesPage() {
                                           }
                                         }}
                                         className={cn(
-                                          "cursor-pointer mb-1.5 rounded-lg border-l-2 px-2.5 py-1 text-[11px] leading-normal transition-all max-w-full select-none truncate hover:opacity-85",
+                                          "cursor-pointer mb-1.5 rounded-lg border px-2.5 py-1 text-[11px] leading-normal transition-colors max-w-full select-none truncate hover:opacity-85",
                                           isMine
-                                            ? "border-primary-foreground/40 bg-black/15 text-primary-foreground/80"
-                                            : "border-primary bg-white/5 text-muted-foreground"
+                                            ? "border-primary-foreground/25 bg-black/15 text-primary-foreground/80"
+                                            : "border-white/10 bg-white/5 text-muted-foreground"
                                         )}
                                       >
                                         <p className="font-bold text-[10px]">
@@ -1880,7 +1880,7 @@ export function MessagesPage() {
 
               {/* Input */}
               {replyingTo && (
-                <div className="flex items-center justify-between bg-white/5 border-l-2 border-primary px-3 py-2 text-xs rounded-t-xl gap-2 select-none border-t border-x border-white/8 shrink-0">
+                <div className="flex items-center justify-between bg-primary/5 border border-primary/25 px-3 py-2 text-xs rounded-t-xl gap-2 select-none shrink-0">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-primary">
                       En réponse à {replyingTo.sender_id === user.id ? "vous-même" : selectedConv?.partnerName}
@@ -2198,15 +2198,15 @@ export function MessagesPage() {
               🔐 Récupération de votre messagerie chiffrée
             </h3>
             <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-              Cet appareil ne possède pas encore votre clé privée. Récupérez-la pour déchiffrer votre historique — vos messages ne sont jamais réinitialisés.
+              Cet appareil ne possède pas encore votre clé privée. Récupérez-la pour déchiffrer votre historique : vos messages ne sont jamais réinitialisés.
             </p>
 
-            {/* Option A — Restauration depuis la sauvegarde serveur (si elle existe) */}
+            {/* Option A : Restauration depuis la sauvegarde serveur (si elle existe) */}
             {e2eeEncryptedKey && e2eeSalt && (
               <form onSubmit={handleE2EERestore} className="mt-5 space-y-3">
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Option 1 — Mot de passe de récupération
+                    Option 1 : Mot de passe de récupération
                   </label>
                   <Input
                     type="password"
@@ -2241,11 +2241,11 @@ export function MessagesPage() {
               </div>
             )}
 
-            {/* Option B — Import direct depuis un autre appareil déjà fonctionnel */}
+            {/* Option B : Import direct depuis un autre appareil déjà fonctionnel */}
             <form onSubmit={handleE2EEImportFromDevice} className="mt-3 space-y-3">
               <div className="space-y-1.5">
                 <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {e2eeEncryptedKey && e2eeSalt ? "Option 2 — " : ""}Importer depuis un autre appareil
+                  {e2eeEncryptedKey && e2eeSalt ? "Option 2 : " : ""}Importer depuis un autre appareil
                 </label>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
                   Sur l'appareil qui lit déjà vos messages, ouvrez « Options de sécurité » → « Exporter ma clé », puis collez la clé ci-dessous.
@@ -2350,7 +2350,7 @@ export function MessagesPage() {
             {e2eeExportResult && (
               <div className="mt-4 space-y-2">
                 <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Votre clé exportée — copiez-la sur l'autre appareil
+                  Votre clé exportée : copiez-la sur l'autre appareil
                 </label>
                 <Textarea
                   readOnly
@@ -2368,7 +2368,7 @@ export function MessagesPage() {
                       await navigator.clipboard.writeText(e2eeExportResult);
                       toast.success("Clé copiée dans le presse-papiers.");
                     } catch {
-                      toast.error("Copie impossible — sélectionnez et copiez manuellement.");
+                      toast.error("Copie impossible : sélectionnez et copiez manuellement.");
                     }
                   }}
                 >

@@ -20,7 +20,7 @@ export interface PageMeta {
 }
 
 export const DEFAULT_META: PageMeta = {
-  title: "BisoMapTech — La carte des talents tech congolais",
+  title: "BisoMapTech | La carte des talents tech congolais",
   description:
     "L'annuaire de référence des talents tech en République du Congo. Collaborez, construisez et grandissez ensemble.",
   image: DEFAULT_OG_IMAGE,
@@ -86,7 +86,7 @@ export function buildProfileMeta(profile: ProfileMetaInput): PageMeta {
 
   const qualifiers = [role, city].filter(Boolean).join(" · ");
   const title = qualifiers
-    ? `${name} — ${qualifiers} | ${SITE_NAME}`
+    ? `${name}, ${qualifiers} | ${SITE_NAME}`
     : `${name} | ${SITE_NAME}`;
 
   const bio = (profile.bio || "").trim();

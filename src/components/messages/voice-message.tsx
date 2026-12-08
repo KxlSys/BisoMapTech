@@ -3,7 +3,7 @@ import { Play, Pause, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * VoiceMessage — lecteur de note vocale moderne (style WhatsApp / Telegram).
+ * VoiceMessage : lecteur de note vocale moderne (style WhatsApp / Telegram).
  *
  * Autonome et réutilisable : il ne reçoit qu'une URL audio (déjà déchiffrée en
  * amont pour les messages E2EE) et s'adapte au fond de la bulle via `isMine`.
@@ -372,7 +372,7 @@ export function VoiceMessage({ src, isMine = false, className }: VoiceMessagePro
         )}
       </button>
 
-      {/* Waveform (centre) — cliquable / accessible au clavier */}
+      {/* Waveform (centre) : cliquable / accessible au clavier */}
       <div
         ref={waveRef}
         role="slider"

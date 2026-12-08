@@ -55,7 +55,7 @@
     --secondary: oklch(0.18 0.03 235);
     --secondary-foreground: oklch(0.85 0.01 240);
     --muted: oklch(0.18 0.02 235);
-    --muted-foreground: oklch(0.6 0.02 240);
+    --muted-foreground: oklch(0.71 0.015 240);
     --accent: oklch(0.22 0.04 235);
     --accent-foreground: oklch(0.9 0.01 240);
     --destructive: oklch(0.65 0.22 25);
@@ -85,22 +85,49 @@
     @apply border-border;
   }
 
+  html, body {
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-background text-foreground;
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+  }
+
+  ::selection {
+    background: oklch(0.82 0.16 155 / 24%);
+    color: var(--foreground);
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: "Sora", sans-serif;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
-/* Glass panel component */
+/* Leaflet attribution: accessible dark-theme contrast and breathing room */
+.leaflet-container .leaflet-control-attribution {
+  background: oklch(0.10 0.02 235 / 92%) !important;
+  color: oklch(0.76 0.015 240) !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: oklch(0.82 0.16 155) !important;
+}
+
+/* Elevated card surface */
 .glass-panel {
-  background: oklch(0.14 0.025 235 / 80%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: oklch(0.13 0.02 235 / 92%);
 }
 
 /* Custom scrollbar */
@@ -117,23 +144,7 @@
   display: none;
 }
 
-/* Map marker pulse animation */
-@keyframes marker-pulse {
-  0% { box-shadow: 0 0 0 0 oklch(0.82 0.16 155 / 60%); }
-  70% { box-shadow: 0 0 0 8px oklch(0.82 0.16 155 / 0%); }
-  100% { box-shadow: 0 0 0 0 oklch(0.82 0.16 155 / 0%); }
-}
-
-.pulse-primary {
-  animation: marker-pulse 2s infinite;
-}
-
-/* Glow on hover */
-.glow-primary:hover {
-  box-shadow: 0 0 20px oklch(0.82 0.16 155 / 40%);
-}
-
-/* Respect prefers-reduced-motion — désactive les animations non essentielles */
+/* Respect prefers-reduced-motion: desactive les animations non essentielles */
 @media (prefers-reduced-motion: reduce) {
   .animate-ping {
     animation: none;

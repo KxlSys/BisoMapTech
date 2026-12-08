@@ -14,6 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { GitHubIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConnectionActions } from "@/components/profile/connection-actions";
@@ -176,7 +177,7 @@ export function ProfileDetailPage() {
 
   const TABS: { id: Tab; label: string }[] = [
     { id: "biographie", label: "Biographie" },
-    { id: "arsenal", label: "Arsenal" },
+    { id: "arsenal", label: "Compétences" },
     { id: "projets", label: "Projets" },
   ];
 
@@ -207,15 +208,14 @@ export function ProfileDetailPage() {
 
             <div className="relative -mt-12 flex flex-col items-center px-6 pb-6">
               <div className="relative mb-3">
-                <div className="absolute inset-0 rounded-full bg-primary/20 blur-xl" />
-                <Avatar className="relative h-24 w-24 border-4 border-background shadow-[0_0_24px_rgba(78,222,163,0.25)]">
+                <Avatar className="relative h-24 w-24 border-4 border-background">
                   <AvatarImage src={profile.avatar_url} alt={profile.full_name} />
                   <AvatarFallback className="bg-primary/20 text-primary text-3xl font-bold">
                     {profile.full_name?.charAt(0) || "U"}
                   </AvatarFallback>
                 </Avatar>
                 {profile.open_to_collaboration && (
-                  <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-background bg-primary shadow-[0_0_8px_rgba(78,222,163,0.7)]" />
+                  <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-background bg-primary" />
                 )}
               </div>
 
@@ -234,7 +234,7 @@ export function ProfileDetailPage() {
               {/* Status badges */}
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {active && (
-                  <span className="flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary shadow-[0_0_10px_rgba(78,222,163,0.15)]">
+                  <span className="flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
                     <Flame className="h-3 w-3" /> Contributeur Actif
                   </span>
                 )}
@@ -271,7 +271,7 @@ export function ProfileDetailPage() {
                     rel="noopener noreferrer"
                     className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
                   >
-                    <GitBranch className="h-3.5 w-3.5" />
+                    <GitHubIcon className="h-3.5 w-3.5" />
                     {githubUsername || "GitHub"}
                     <ExternalLink className="h-3 w-3" />
                   </a>
@@ -320,11 +320,11 @@ export function ProfileDetailPage() {
             </div>
           </div>
 
-          {/* Arsenal Technique */}
+          {/* Compétences */}
           {profile.tech_stack.length > 0 && (
             <div className="glass-panel rounded-2xl border border-white/10 p-5">
               <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Arsenal Technique
+                Compétences
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {profile.tech_stack.map((tech) => (
@@ -409,7 +409,7 @@ export function ProfileDetailPage() {
             <div className="relative space-y-4 pl-6">
               <div className="absolute left-0 top-1 bottom-0 w-px bg-gradient-to-b from-primary/60 via-primary/20 to-transparent" />
               <div className="relative">
-                <div className="absolute -left-[25px] top-1 h-3 w-3 rounded-full border-2 border-primary bg-background shadow-[0_0_8px_rgba(78,222,163,0.5)]" />
+                <div className="absolute -left-[25px] top-1 h-3 w-3 rounded-full border-2 border-primary bg-background" />
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-semibold text-foreground">{ROLE_TYPE_LABELS[profile.role_type] || "Spécialiste tech"}</span>
                   <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0 text-[10px] text-primary">En poste</span>
@@ -495,14 +495,14 @@ export function ProfileDetailPage() {
         <div className="glass-panel rounded-2xl border border-white/10 p-5 mb-4">
           <div className="flex items-start gap-4">
             <div className="relative shrink-0">
-              <Avatar className="h-16 w-16 border-2 border-primary/40 shadow-[0_0_16px_rgba(78,222,163,0.2)]">
+              <Avatar className="h-16 w-16 border-2 border-primary/40">
                 <AvatarImage src={profile.avatar_url} alt={profile.full_name} />
                 <AvatarFallback className="bg-primary/20 text-primary text-xl font-bold">
                   {profile.full_name?.charAt(0) || "U"}
                 </AvatarFallback>
               </Avatar>
               {profile.open_to_collaboration && (
-                <span className="absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-background bg-primary pulse-primary" />
+                <span className="absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-background bg-primary" />
               )}
             </div>
 
@@ -521,22 +521,22 @@ export function ProfileDetailPage() {
 
           <div className="mt-4 grid grid-cols-3 gap-2">
             <div className="rounded-lg border border-white/10 bg-white/5 py-2 text-center">
-              <p className="text-base font-bold text-foreground">
-                {repos.length > 0 ? `${repos.length}+` : "—"}
+              <p className="text-base font-bold text-foreground tabular-nums">
+                {repos.length > 0 ? `${repos.length}+` : "-"}
               </p>
-              <p className="text-[10px] text-muted-foreground">Repos</p>
+              <p className="text-[10px] text-muted-foreground">Projets</p>
             </div>
             <div className="rounded-lg border border-white/10 bg-white/5 py-2 text-center">
-              <p className="text-base font-bold text-foreground">
-                {repos.reduce((s, r) => s + (r.stars || 0), 0) || "—"}
+              <p className="text-base font-bold text-foreground tabular-nums">
+                {repos.reduce((s, r) => s + (r.stars || 0), 0) || "-"}
               </p>
               <p className="text-[10px] text-muted-foreground">Étoiles</p>
             </div>
             <div className="rounded-lg border border-white/10 bg-white/5 py-2 text-center">
-              <p className="text-base font-bold text-foreground">
-                {profile.tech_stack.length || "—"}
+              <p className="text-base font-bold text-foreground tabular-nums">
+                {profile.tech_stack.length || "-"}
               </p>
-              <p className="text-[10px] text-muted-foreground">Techs</p>
+              <p className="text-[10px] text-muted-foreground">Compétences</p>
             </div>
           </div>
 
@@ -608,7 +608,7 @@ export function ProfileDetailPage() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
                 >
-                  <GitBranch className="h-4 w-4" />
+                  <GitHubIcon className="h-4 w-4" />
                   {githubUsername || "GitHub"}
                   <ExternalLink className="ml-auto h-3.5 w-3.5" />
                 </a>
@@ -620,7 +620,7 @@ export function ProfileDetailPage() {
         {activeTab === "arsenal" && (
           <div className="glass-panel rounded-xl border border-white/10 p-4">
             <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Arsenal Technique
+              Compétences
             </h3>
             {profile.tech_stack.length === 0 ? (
               <p className="text-sm text-muted-foreground">Aucune technologie renseignée</p>

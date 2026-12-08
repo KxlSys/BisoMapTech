@@ -18,10 +18,10 @@ import {
   Mail,
   ExternalLink,
   CheckCircle2,
-  GitBranch,
   Rocket,
   UserPlus,
 } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
 import { sanitizeUrl } from "@/lib/url-utils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -473,7 +473,7 @@ export function AboutPage() {
           setSpotlight(spotlightRes.data as SpotlightProfile[]);
         }
       } catch {
-        /* ignore — fallback to mock data */
+        /* fallback sur les donnees par defaut */
       }
       setIsLoading(false);
     }
@@ -504,46 +504,30 @@ export function AboutPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-8">
 
-      {/* ── Hero ──────────────────────────────────────────────────────── */}
+      {/* Hero */}
       <section className="relative mb-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-        <div className="pointer-events-none absolute -top-20 left-1/4 h-[400px] w-[400px] rounded-full bg-primary/8 blur-[100px]" />
-        <div className="pointer-events-none absolute bottom-0 right-1/4 h-[300px] w-[300px] rounded-full bg-tertiary/6 blur-[80px]" />
-
         {/* Left col */}
         <div className="relative z-10 col-span-1 space-y-6 lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-4 py-1.5 text-xs font-semibold text-primary">
-            <span className="relative flex h-1.5 w-1.5">
-              {!reduced && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-              )}
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
-            </span>
-            Navigateur de l'Écosystème Numérique
-          </div>
-
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight md:text-4xl lg:text-5xl">
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-foreground md:text-4xl lg:text-5xl">
             Cartographier l'Avenir des
             <br className="hidden sm:block" />
-            <span className="bg-gradient-to-r from-primary to-tertiary bg-clip-text text-transparent">
-              {" "}
-              Talents Tech Congolais
-            </span>
+            <span className="text-primary"> Talents Tech Congolais</span>
           </h1>
 
           <p className="max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
             BisoMapTech est né d'une conviction : les développeurs congolais
             méritent un annuaire digne d'eux. Depuis Brazzaville jusqu'à la
             diaspora mondiale, nous cartographions, connectons et valorisons ceux
-            qui construisent le numérique du Congo — sans frontières, sans
+            qui construisent le numérique du Congo, sans frontières et sans
             intermédiaires.
           </p>
 
           <p className="max-w-xl text-sm text-muted-foreground">
             Basé sur{" "}
-            <span className="font-semibold text-foreground">
+            <span className="font-semibold text-foreground tabular-nums">
               {isLoading ? "..." : data.total.toLocaleString()} profils
             </span>{" "}
-            enregistrés — de Brazzaville à Pointe-Noire.
+            enregistrés, de Brazzaville à Pointe-Noire.
           </p>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -571,7 +555,7 @@ export function AboutPage() {
 
           <div className="flex flex-wrap gap-3">
             <Link to="/profil/edit">
-              <Button className="gap-2 bg-primary font-semibold text-primary-foreground shadow-[0_4px_16px_rgba(78,222,163,0.25)] hover:bg-primary/90">
+              <Button className="gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
                 Rejoindre la carte
               </Button>
@@ -588,24 +572,17 @@ export function AboutPage() {
           </div>
         </div>
 
-        {/* Right panel — desktop */}
+        {/* Right panel (desktop) */}
         <div className="col-span-1 hidden lg:col-span-5 lg:block">
           <div className="glass-panel relative overflow-hidden rounded-2xl border border-white/10 p-6">
-            <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/15 blur-2xl" />
-
             <div className="relative z-10 mb-6 flex items-start justify-between">
               <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
                 <TrendingUp className="h-5 w-5 text-primary" aria-hidden="true" />
               </div>
               {isRealData && (
                 <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
-                  <span className="relative flex h-2 w-2">
-                    {!reduced && (
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                    )}
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                  </span>
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
+                  <span className="text-xs font-medium text-muted-foreground">
                     Données en Direct
                   </span>
                 </div>
@@ -656,7 +633,7 @@ export function AboutPage() {
               <p className="text-4xl font-extrabold text-foreground">
                 {isLoading ? "..." : `${data.total.toLocaleString()}+`}
               </p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Membres Actifs Cartographiés
               </p>
             </div>
@@ -714,8 +691,8 @@ export function AboutPage() {
               </div>
             </>
           )}
-          <p className="mt-2 text-[10px] text-muted-foreground/50">
-            Inscriptions par mois — 6 derniers mois
+          <p className="mt-2 text-xs text-muted-foreground">
+            Inscriptions par mois (6 derniers mois)
           </p>
         </div>
 
@@ -881,12 +858,12 @@ export function AboutPage() {
           )}
         </div>
 
-        {/* Technologies phares — clickable chips */}
+        {/* Technologies phares (clickable chips) */}
         <div className="glass-panel col-span-full rounded-2xl border border-white/10 p-6">
           <div className="mb-5 flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
             <h2 className="text-sm font-semibold">Technologies Phares</h2>
-            <span className="ml-auto text-[11px] text-muted-foreground">
+            <span className="ml-auto text-xs text-muted-foreground">
               % de profils utilisant chaque technologie
             </span>
           </div>
@@ -934,7 +911,7 @@ export function AboutPage() {
           ) : null}
         </div>
 
-        {/* City distribution — clickable rows */}
+        {/* City distribution (clickable rows) */}
         <div className="glass-panel col-span-full rounded-2xl border border-white/10 p-6 md:col-span-2">
           <div className="mb-5 flex items-center gap-2">
             <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -1030,7 +1007,7 @@ export function AboutPage() {
             Notre Histoire
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            De l'idée au produit — les étapes qui ont façonné BisoMapTech
+            De l'idée au produit : les étapes qui ont façonné BisoMapTech
           </p>
         </div>
 
@@ -1129,7 +1106,7 @@ export function AboutPage() {
                     {profile.tech_stack.slice(0, 3).map((t) => (
                       <span
                         key={t}
-                        className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary"
+                        className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary"
                       >
                         {t}
                       </span>
@@ -1213,10 +1190,10 @@ export function AboutPage() {
               {ROADMAP_PLANNED.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2 text-xs text-muted-foreground/70"
+                  className="flex items-start gap-2 text-xs text-muted-foreground"
                 >
                   <Zap
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/40"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground"
                     aria-hidden="true"
                   />
                   {item}
@@ -1227,27 +1204,25 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* ── Backlinks éditoriaux ──────────────────────────────────────── */}
+      {/* Backlinks editoriaux */}
       <section className="mb-12 grid gap-4 sm:grid-cols-2">
         <Link to="/matching" className="group">
           <div className="glass-panel relative h-full overflow-hidden rounded-2xl border border-white/10 p-6 transition-all group-hover:border-primary/30">
-            <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
             <div className="relative z-10">
               <div className="mb-3 flex items-center gap-2">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
                   <Zap className="h-5 w-5 text-primary" aria-hidden="true" />
                 </div>
                 <h3 className="text-base font-bold text-foreground">
-                  Moteur de Matching
+                  Mise en relation
                 </h3>
               </div>
               <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-                Trouvez les talents ou projets qui correspondent exactement à
-                votre profil. Notre algorithme analyse stack, expérience et
-                disponibilité.
+                Trouvez les talents ou projets qui correspondent à votre profil
+                selon vos compétences, votre expérience et votre disponibilité.
               </p>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-all group-hover:gap-2.5">
-                Essayer le matching{" "}
+                Essayer la mise en relation{" "}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
             </div>
@@ -1256,7 +1231,6 @@ export function AboutPage() {
 
         <Link to="/lieux" className="group">
           <div className="glass-panel relative h-full overflow-hidden rounded-2xl border border-white/10 p-6 transition-all group-hover:border-tertiary/30">
-            <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-tertiary/10 blur-2xl" />
             <div className="relative z-10">
               <div className="mb-3 flex items-center gap-2">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-tertiary/20 bg-tertiary/10">
@@ -1291,15 +1265,13 @@ export function AboutPage() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="glass-panel rounded-xl border border-white/10 p-6 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10">
-              <UserPlus className="h-6 w-6 text-primary" aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 text-sm font-bold text-foreground">
-              Créer ton Profil
+          <div className="glass-panel rounded-xl border border-white/10 p-6">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-foreground">
+              <UserPlus className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              Créer votre profil
             </h3>
             <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-              Rejoins la carte en 5 minutes. Ton profil te rend visible auprès
+              Rejoignez la carte en 5 minutes. Votre profil vous rend visible auprès
               des recruteurs et collaborateurs de l'écosystème.
             </p>
             <Link to="/profil/edit">
@@ -1313,19 +1285,17 @@ export function AboutPage() {
             </Link>
           </div>
 
-          <div className="glass-panel rounded-xl border border-white/10 p-6 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-              <GitBranch className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 text-sm font-bold text-foreground">
+          <div className="glass-panel rounded-xl border border-white/10 p-6">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-foreground">
+              <GitHubIcon className="h-4 w-4 shrink-0 text-foreground" />
               Contribuer au Code
             </h3>
             <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-              Le projet est open-source. Signale un bug, propose une feature ou
-              soumets une PR directement sur GitHub.
+              Le projet est open-source. Signalez un bug, proposez une idée ou
+              contribuez directement sur GitHub.
             </p>
             <a
-              href="https://github.com/kaleldamba/bisomaptech"
+              href="https://github.com/KxlSys/BisoMapTech"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -1340,16 +1310,14 @@ export function AboutPage() {
             </a>
           </div>
 
-          <div className="glass-panel rounded-xl border border-white/10 p-6 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-              <Heart className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 text-sm font-bold text-foreground">
+          <div className="glass-panel rounded-xl border border-white/10 p-6">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-foreground">
+              <Heart className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               Devenir Ambassadeur
             </h3>
             <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-              Partage BisoMapTech dans ton réseau, organise des sessions de
-              découverte, aide la communauté à grandir.
+              Partagez BisoMapTech dans votre réseau, organisez des sessions de
+              découverte et aidez la communauté à grandir.
             </p>
             <a
               href="https://github.com/KxlSys/BisoMapTech/discussions"
@@ -1404,11 +1372,11 @@ export function AboutPage() {
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {member.role}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground/70">
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   {member.bio}
                 </p>
-                <div className="mt-3 flex items-center gap-1 text-xs text-muted-foreground">
-                  <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <GitHubIcon className="h-3.5 w-3.5" />
                   <span>GitHub</span>
                 </div>
               </div>
@@ -1432,10 +1400,7 @@ export function AboutPage() {
               rel="noopener noreferrer"
               className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
             >
-              <GitBranch
-                className="h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
+              <GitHubIcon className="h-4 w-4 shrink-0 text-primary" />
               github.com/KxlSys/BisoMapTech
               <ExternalLink className="ml-auto h-3.5 w-3.5" aria-hidden="true" />
             </a>
@@ -1470,24 +1435,20 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* ── Footer CTA ────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-8 text-center">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(78,222,163,0.12),transparent_70%)]" />
+      {/* Footer CTA */}
+      <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-card p-8 text-center">
         <div className="relative z-10">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10">
-            <Rocket className="h-7 w-7 text-primary" aria-hidden="true" />
-          </div>
-          <h2 className="mb-2 text-xl font-bold text-foreground md:text-2xl">
-            Rejoins l'Écosystème Tech Congolais
+          <h2 className="mb-2 inline-flex items-center justify-center gap-2.5 text-xl font-bold text-foreground md:text-2xl">
+            <Rocket className="h-5 w-5 text-primary" aria-hidden="true" />
+            Rejoignez la communauté tech congolaise
           </h2>
           <p className="mx-auto mb-6 max-w-md text-sm text-muted-foreground">
-            Que tu sois développeur, designer, data scientist ou porteur de
-            projet — ta place est ici. BisoMapTech grandit avec chaque nouveau
-            profil.
+            Développeur, designer, spécialiste data ou porteur de projet : votre
+            place est ici. BisoMapTech grandit avec chaque nouveau profil.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link to="/profil/edit">
-              <Button className="gap-2 bg-primary font-bold text-primary-foreground shadow-[0_4px_16px_rgba(78,222,163,0.25)] hover:bg-primary/90">
+              <Button className="gap-2 bg-primary font-bold text-primary-foreground hover:bg-primary/90">
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
                 Créer mon profil
               </Button>
