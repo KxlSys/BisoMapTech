@@ -37,6 +37,7 @@ export function Navbar() {
   const location = useLocation();
   const activeOverride = contextualActiveHref(location.pathname);
   const showBottomNav = !HIDE_BOTTOM_NAV.includes(location.pathname);
+  const isOnLoginPage = location.pathname === "/login";
 
   // Both unread messages and incoming connection requests live in /messages.
   const messagesBadge = unreadMessages + pendingRequests;
@@ -160,14 +161,14 @@ export function Navbar() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) : (
+            ) : !isOnLoginPage ? (
               <Link to="/login">
                 <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-[0_2px_12px_oklch(0.82_0.16_155/30%)]">
                   <LogIn className="h-4 w-4" />
                   <span className="hidden sm:inline">Se connecter</span>
                 </Button>
               </Link>
-            )}
+            ) : null}
           </div>
         </div>
       </header>
@@ -217,14 +218,14 @@ export function Navbar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
+          ) : !isOnLoginPage ? (
             <Link to="/login">
               <Button size="sm" className="h-11 gap-2 bg-primary text-primary-foreground text-sm hover:bg-primary/90 font-semibold shadow-[0_2px_10px_oklch(0.82_0.16_155/25%)]">
                 <LogIn className="h-3.5 w-3.5" />
                 Connexion
               </Button>
             </Link>
-          )}
+          ) : null}
         </div>
       </header>
 

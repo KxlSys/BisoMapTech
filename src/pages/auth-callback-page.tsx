@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/store/auth-store";
 import { upsertProfile, fetchProfileById } from "@/lib/profile-service";
 import { getCityCoordinates } from "@/lib/cities";
+import { getSafeReturnPath } from "@/lib/url-utils";
 import type { Profile } from "@/types";
 
 function readTokensFromHash() {
@@ -110,7 +111,7 @@ export function AuthCallbackPage() {
           setIsNewUser(false);
           const returnTo = sessionStorage.getItem("auth.returnTo");
           sessionStorage.removeItem("auth.returnTo");
-          navigate(returnTo || "/", { replace: true });
+          navigate(getSafeReturnPath(returnTo) || "/", { replace: true });
         }
       } catch (err) {
         const message =

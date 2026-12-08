@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { MOCK_PROFILES } from "@/lib/mock-data";
 
 export interface PlatformStats {
   totalUsers: number;
@@ -41,21 +40,39 @@ function computeStats(
   };
 }
 
-const MOCK_STATS = computeStats(MOCK_PROFILES);
-
-export function usePlatformStats() {
-  const [stats, setStats] = useState<PlatformStats>(MOCK_STATS);
+export function usePlatformStats(): PlatformStats | null {
+  const [stats, setStats] = useState<PlatformStats | null>(null);
 
   useEffect(() => {
-    async function fetchStats() {
-      const { data } = await supabase
-        .from("profiles")
-        .select("city, open_to_collaboration, tech_stack");
+    let active = true;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
-      if (!data || data.length === 0) return;
-      setStats(computeStats(data));
+    async function fetchStats() {
+      const timeout = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("timeout")), 6000);
+      });
+      try {
+        const { data, error } = await Promise.race([
+          supabase
+            .from("profiles")
+            .select("city, open_to_collaboration, tech_stack")
+            .limit(1000),
+          timeout,
+        ]);
+
+        if (!active || error || !data || data.length === 0) return;
+        setStats(computeStats(data));
+      } catch {
+        /* Données indisponibles : aucune statistique fictive affichée */
+      } finally {
+        if (timeoutId !== undefined) clearTimeout(timeoutId);
+      }
     }
     fetchStats();
+    return () => {
+      active = false;
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    };
   }, []);
 
   return stats;

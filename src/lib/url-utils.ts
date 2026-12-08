@@ -33,3 +33,14 @@ export function sanitizeUrl(
   }
   return fallback;
 }
+
+/**
+ * Validates an internal redirect path to prevent open redirects
+ * (blocks external URLs, protocol-relative paths, backslashes and control characters).
+ */
+export function getSafeReturnPath(next: string | null | undefined): string | null {
+  if (!next) return null;
+  if (/[\x00-\x1F\x7F\\]/.test(next)) return null;
+  if (!next.startsWith("/") || next.startsWith("//")) return null;
+  return next;
+}
