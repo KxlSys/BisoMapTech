@@ -45,21 +45,33 @@ export function usePlatformStats(): PlatformStats | null {
 
   useEffect(() => {
     let active = true;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
     async function fetchStats() {
+      const timeout = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("timeout")), 6000);
+      });
       try {
-        const { data, error } = await supabase
-          .from("profiles")
-          .select("city, open_to_collaboration, tech_stack");
+        const { data, error } = await Promise.race([
+          supabase
+            .from("profiles")
+            .select("city, open_to_collaboration, tech_stack")
+            .limit(1000),
+          timeout,
+        ]);
 
         if (!active || error || !data || data.length === 0) return;
         setStats(computeStats(data));
       } catch {
         /* Données indisponibles : aucune statistique fictive affichée */
+      } finally {
+        if (timeoutId !== undefined) clearTimeout(timeoutId);
       }
     }
     fetchStats();
     return () => {
       active = false;
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
     };
   }, []);
 

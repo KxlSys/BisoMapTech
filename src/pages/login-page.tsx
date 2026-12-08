@@ -2,12 +2,18 @@ import { useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { GitBranch, Map, MapPin, Users, Code, Handshake, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getSafeReturnPath } from "@/lib/url-utils";
 import { useAuthStore } from "@/store/auth-store";
 import { usePlatformStats } from "@/hooks/use-platform-stats";
 
-function getSafeReturnPath(next: string | null): string | null {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
-  return next;
+function getRedirectNotice(reason: string | null, safeNext: string | null): string | null {
+  if (reason === "profil" || safeNext === "/profil/edit") {
+    return "Connectez-vous d'abord pour créer ou modifier votre profil.";
+  }
+  if (safeNext) {
+    return "Connectez-vous d'abord pour accéder à cette page.";
+  }
+  return null;
 }
 
 export function LoginPage() {
@@ -17,13 +23,7 @@ export function LoginPage() {
   const platformStats = usePlatformStats();
 
   const safeNext = getSafeReturnPath(searchParams.get("next"));
-  const reason = searchParams.get("reason");
-  const redirectNotice =
-    reason === "profil" || safeNext === "/profil/edit"
-      ? "Connectez-vous d'abord pour créer ou modifier votre profil."
-      : safeNext
-        ? "Connectez-vous d'abord pour accéder à cette page."
-        : null;
+  const redirectNotice = getRedirectNotice(searchParams.get("reason"), safeNext);
 
   useEffect(() => {
     if (user) navigate(safeNext || "/", { replace: true });
