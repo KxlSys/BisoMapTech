@@ -111,6 +111,8 @@ export function ProfileDetailPage() {
       }
     } catch (err) {
       console.error("Chargement du profil impossible:", err);
+      setProfile(null);
+      setRepos([]);
       setLoadError(true);
     } finally {
       setIsLoading(false);
