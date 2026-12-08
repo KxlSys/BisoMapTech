@@ -85,6 +85,11 @@
     @apply border-border;
   }
 
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-background text-foreground;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
@@ -94,6 +99,11 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: "Sora", sans-serif;
   }
+}
+
+/* Dark-mode styling for keyless OpenStreetMap tiles without affecting markers or popups */
+.biso-map-dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(80%);
 }
 
 /* Glass panel component */

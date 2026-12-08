@@ -1296,11 +1296,11 @@ export function AboutPage() {
               <UserPlus className="h-6 w-6 text-primary" aria-hidden="true" />
             </div>
             <h3 className="mb-2 text-sm font-bold text-foreground">
-              Créer ton Profil
+              Créer votre profil
             </h3>
             <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-              Rejoins la carte en 5 minutes. Ton profil te rend visible auprès
-              des recruteurs et collaborateurs de l'écosystème.
+              Rejoignez la carte en 5 minutes. Votre profil vous rend visible auprès
+              des recruteurs et collaborateurs de l&apos;écosystème.
             </p>
             <Link to="/profil/edit">
               <Button
@@ -1321,8 +1321,8 @@ export function AboutPage() {
               Contribuer au Code
             </h3>
             <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-              Le projet est open-source. Signale un bug, propose une feature ou
-              soumets une PR directement sur GitHub.
+              Le projet est open-source. Signalez un bug, proposez une amélioration ou
+              soumettez une contribution directement sur GitHub.
             </p>
             <a
               href="https://github.com/kaleldamba/bisomaptech"
@@ -1348,8 +1348,8 @@ export function AboutPage() {
               Devenir Ambassadeur
             </h3>
             <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-              Partage BisoMapTech dans ton réseau, organise des sessions de
-              découverte, aide la communauté à grandir.
+              Partagez BisoMapTech dans votre réseau, organisez des sessions de
+              découverte et aidez la communauté à grandir.
             </p>
             <a
               href="https://github.com/KxlSys/BisoMapTech/discussions"
@@ -1442,7 +1442,7 @@ export function AboutPage() {
           </div>
         </div>
 
-        <div className="glass-panel rounded-2xl border border-white/10 p-6">
+        <div id="transparence" className="glass-panel scroll-mt-20 rounded-2xl border border-white/10 p-6">
           <div className="mb-4 flex items-center gap-2">
             <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
             <h2 className="text-sm font-semibold">Transparence</h2>
@@ -1478,11 +1478,11 @@ export function AboutPage() {
             <Rocket className="h-7 w-7 text-primary" aria-hidden="true" />
           </div>
           <h2 className="mb-2 text-xl font-bold text-foreground md:text-2xl">
-            Rejoins l'Écosystème Tech Congolais
+            Rejoignez l&apos;Écosystème Tech Congolais
           </h2>
           <p className="mx-auto mb-6 max-w-md text-sm text-muted-foreground">
-            Que tu sois développeur, designer, data scientist ou porteur de
-            projet — ta place est ici. BisoMapTech grandit avec chaque nouveau
+            Que vous soyez développeur, designer, data scientist ou porteur de
+            projet — votre place est ici. BisoMapTech grandit avec chaque nouveau
             profil.
           </p>
           <div className="flex flex-wrap justify-center gap-3">

@@ -57,7 +57,7 @@ export function HeroSection({ totalContributors, profiles }: HeroSectionProps) {
               >
                 <a href="/login">
                   <Users className="h-3.5 w-3.5" />
-                  Rejoindre la communaute
+                  Rejoindre la communauté
                 </a>
               </Button>
             </div>

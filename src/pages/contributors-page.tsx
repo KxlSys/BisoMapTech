@@ -186,7 +186,9 @@ export function ContributorsPage() {
             Contributeurs
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {total.toLocaleString()} talent{total !== 1 ? "s" : ""} tech congolais
+            {error
+              ? "Données momentanément indisponibles"
+              : `${total.toLocaleString()} talent${total !== 1 ? "s" : ""} tech congolais`}
           </p>
         </div>
         <Button
@@ -253,7 +255,9 @@ export function ContributorsPage() {
             <ActiveFilterChips className="min-w-0 flex-1" />
             <div className="flex shrink-0 items-center gap-3 sm:justify-end">
               <p className="text-xs text-muted-foreground">
-                {total.toLocaleString()} résultat{total !== 1 ? "s" : ""}
+                {error
+                  ? "Service indisponible"
+                  : `${total.toLocaleString()} résultat${total !== 1 ? "s" : ""}`}
               </p>
               <SortSelect />
             </div>
@@ -271,11 +275,11 @@ export function ContributorsPage() {
                 {error ? (
                   <>
                     <p className="font-semibold text-foreground">
-                      Impossible de charger les contributeurs
+                      Service momentanément indisponible
                     </p>
                     <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-                      La connexion à la base a échoué. Vérifiez votre réseau,
-                      puis réessayez.
+                      Impossible de joindre le serveur de données des contributeurs.
+                      Réessayez dans un instant.
                     </p>
                     <Button
                       variant="ghost"
