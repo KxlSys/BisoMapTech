@@ -5,13 +5,13 @@ import {
   ArrowRight,
   Check,
   X,
-  MapPin,
+  Map as MapIcon,
   AlertTriangle,
   RefreshCw,
-  GitBranch,
   Loader2,
   Sparkles,
 } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DebouncedInput } from "@/components/ui/debounced-input";
@@ -279,34 +279,23 @@ export function OnboardingStepper() {
   return (
     <div className="flex min-h-screen">
       <div className="relative hidden lg:flex lg:w-5/12 flex-col justify-between overflow-hidden border-r border-white/10 p-12">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute right-0 top-0 h-80 w-80 -translate-y-1/3 translate-x-1/3 rounded-full bg-primary/10 blur-[80px]" />
-          <div className="absolute bottom-0 left-0 h-64 w-64 translate-y-1/3 -translate-x-1/3 rounded-full bg-primary/5 blur-[80px]" />
-          <div
-            className="absolute inset-0 opacity-[0.04]"
-            style={{
-              backgroundImage:
-                "radial-gradient(oklch(0.82 0.16 155) 1px, transparent 1px)",
-              backgroundSize: "32px 32px",
-            }}
-          />
-        </div>
-
         <div className="relative z-10">
           <div className="mb-16 flex items-center gap-2 text-primary">
-            <MapPin className="h-5 w-5" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/20">
+              <MapIcon className="h-4 w-4 text-primary" aria-hidden="true" />
+            </div>
             <span className="text-lg font-bold tracking-tight text-foreground">
               BisoMapTech
             </span>
           </div>
 
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
-            Map your impact.
+            Créez votre profil.
             <br />
-            <span className="text-primary">Join the ecosystem.</span>
+            <span className="text-primary">Rejoignez la carte.</span>
           </h1>
           <p className="mt-5 text-base leading-relaxed text-muted-foreground max-w-sm">
-            Positionnez-vous dans l'annuaire des développeurs de la République du Congo.
+            Positionnez-vous dans l'annuaire des talents tech de la République du Congo.
           </p>
         </div>
 
@@ -322,17 +311,17 @@ export function OnboardingStepper() {
             ))}
           </div>
           <p className="text-sm text-muted-foreground">
-            Rejoignez 2 400+ développeurs &amp; ingénieurs
+            Présentez votre parcours et vos compétences à la communauté
           </p>
         </div>
       </div>
 
       <div className="flex flex-1 items-start justify-center overflow-y-auto px-4 py-8 sm:px-8 lg:items-center">
-        <div className="pointer-events-none fixed left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/5 blur-[100px]" />
-
         <div className="relative z-10 w-full max-w-xl">
           <div className="mb-8 flex items-center gap-2 text-primary lg:hidden">
-            <MapPin className="h-5 w-5" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/20">
+              <MapIcon className="h-4 w-4 text-primary" aria-hidden="true" />
+            </div>
             <span className="text-base font-bold tracking-tight text-foreground">
               BisoMapTech
             </span>
@@ -340,10 +329,10 @@ export function OnboardingStepper() {
 
           <div className="mb-8">
             <h2 className="text-2xl font-bold tracking-tight text-foreground lg:text-3xl">
-              Rejoindre <span className="text-primary">l'écosystème</span>
+              Rejoindre <span className="text-primary">la communauté</span>
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Positionnez-vous sur la cartographie des développeurs de la République du Congo.
+              Positionnez-vous sur la cartographie des talents de la République du Congo.
             </p>
             {hadDraftOnMount && (
               <p className="mt-1 text-[11px] text-muted-foreground/70">
@@ -358,7 +347,7 @@ export function OnboardingStepper() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                      <GitBranch className="h-4 w-4 text-primary" />
+                      <GitHubIcon className="h-4 w-4 text-primary" />
                       Gagner du temps
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
@@ -380,7 +369,7 @@ export function OnboardingStepper() {
                       </>
                     ) : (
                       <>
-                        <GitBranch className="h-3.5 w-3.5" />
+                        <GitHubIcon className="h-3.5 w-3.5" />
                         Importer depuis GitHub
                       </>
                     )}
@@ -696,9 +685,9 @@ export function OnboardingStepper() {
               <Button
                 onClick={handleComplete}
                 disabled={isSubmitting || !canSubmit}
-                className="gap-2 bg-primary text-primary-foreground font-semibold shadow-[0_4px_20px_rgba(78,222,163,0.3)] hover:bg-primary/90 hover:shadow-[0_6px_28px_rgba(78,222,163,0.4)] disabled:opacity-40"
+                className="gap-2 bg-primary text-primary-foreground font-semibold hover:bg-primary/90 disabled:opacity-40"
               >
-                {isSubmitting ? "Sauvegarde..." : "Initialiser le profil"}
+                {isSubmitting ? "Sauvegarde..." : "Enregistrer mon profil"}
                 {!isSubmitting && <ArrowRight className="h-4 w-4" />}
                 {isSubmitting && <Check className="h-4 w-4 animate-spin" />}
               </Button>
@@ -727,7 +716,7 @@ function TechChip({
       className={cn(
         "rounded-full border px-2.5 py-0.5 text-xs font-medium transition-all",
         selected
-          ? "border-primary/60 bg-primary/20 text-primary shadow-[0_0_6px_rgba(78,222,163,0.15)]"
+          ? "border-primary/60 bg-primary/20 text-primary"
           : "border-white/15 bg-white/5 text-muted-foreground hover:border-white/25 hover:text-foreground"
       )}
     >

@@ -47,12 +47,27 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 // Built from the canonical role list so every discipline on the platform
-// (systèmes, cybersécurité, support, design, hardware…) is filterable — not
+// (systèmes, cybersécurité, support, design, hardware…) is filterable : not
 // just the web/app dev roles.
 const ROLE_FILTER_OPTIONS = [
   { value: "all", label: "Tous" },
   ...DB_ROLE_TYPES.map((value) => ({ value, label: ROLE_TYPE_LABELS[value] })),
 ];
+
+const PRIMARY_ROLE_VALUES = new Set([
+  "all",
+  "fullstack",
+  "frontend",
+  "backend",
+  "data",
+  "design",
+]);
+const PRIMARY_ROLE_OPTIONS = ROLE_FILTER_OPTIONS.filter((opt) =>
+  PRIMARY_ROLE_VALUES.has(opt.value)
+);
+const EXTRA_ROLE_OPTIONS = ROLE_FILTER_OPTIONS.filter(
+  (opt) => !PRIMARY_ROLE_VALUES.has(opt.value)
+);
 
 const PRIORITY_STYLE: Record<string, string> = {
   "Priorité Haute": "border-primary/40 bg-primary/10 text-primary",
@@ -63,7 +78,7 @@ const PRIORITY_STYLE: Record<string, string> = {
 };
 
 const PRIORITY_DOT: Record<string, string> = {
-  "Priorité Haute": "bg-primary shadow-[0_0_6px_rgba(78,222,163,0.7)]",
+  "Priorité Haute": "bg-primary",
   "Long Terme": "bg-tertiary",
   Actif: "bg-orange-400",
   Urgent: "bg-red-400",
@@ -84,9 +99,9 @@ function relativeTime(iso: string): string {
 
 export function MatchingPage() {
   usePageMeta({
-    title: "Matching — BisoMapTech",
+    title: "Matching | BisoMapTech",
     description:
-      "Trouvez les profils et les projets qui correspondent à votre stack et à votre ville.",
+      "Trouvez les profils et les projets qui correspondent à vos compétences et à votre ville.",
   });
 
   const { user, profile, signInWithGitHub } = useAuthStore();
@@ -101,7 +116,7 @@ export function MatchingPage() {
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-6 md:pb-8">
       {/* Auth banner */}
       {!user && (
-        <div className="mb-6 flex flex-col items-start gap-3 rounded-2xl border border-primary/30 bg-primary/8 px-5 py-4 sm:flex-row sm:items-center">
+        <div className="mb-6 flex flex-col items-start gap-3 rounded-xl border border-primary/30 bg-primary/8 px-5 py-4 sm:flex-row sm:items-center">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/20">
             <Sparkles className="h-4 w-4 text-primary" />
           </div>
@@ -136,15 +151,16 @@ export function MatchingPage() {
           </p>
         </div>
         {user ? (
-          <Link to="/projet/nouveau">
-            <Button
-              size="sm"
-              className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-[0_4px_16px_rgba(78,222,163,0.2)]"
-            >
+          <Button
+            size="sm"
+            className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
+            asChild
+          >
+            <Link to="/projet/nouveau">
               <Briefcase className="h-4 w-4" />
               Déposer un Projet
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         ) : (
           <Button
             size="sm"
@@ -166,10 +182,10 @@ export function MatchingPage() {
             onClick={() => setTab(tab.id)}
             aria-pressed={activeTab === tab.id}
             className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all",
+              "flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all",
               activeTab === tab.id
-                ? "bg-primary/15 text-primary shadow-[inset_0_0_0_1px_rgba(78,222,163,0.3)]"
-                : "text-muted-foreground hover:text-foreground"
+                ? "border-primary/30 bg-primary/15 text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
             <tab.icon className="h-3.5 w-3.5 shrink-0" />
@@ -205,6 +221,7 @@ function TalentsTab({
 }) {
   const [matches, setMatches] = useState<MatchResult[]>([]);
   const [roleFilter, setRoleFilter] = useState("all");
+  const [showAllRoles, setShowAllRoles] = useState(false);
   const [disponibleOnly, setDisponibleOnly] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const profilesCache = useRef<Profile[] | null>(null);
@@ -241,47 +258,101 @@ function TalentsTab({
     });
   }, [baseMatches, roleFilter, disponibleOnly]);
 
+  const activeExtraOption = useMemo(
+    () => EXTRA_ROLE_OPTIONS.find((opt) => opt.value === roleFilter) ?? null,
+    [roleFilter]
+  );
+
   // ⚡ Bolt: Memoize slicing to prevent re-instantiating the visible array on unrelated renders.
   const visible = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
 
   return (
     <div className="flex flex-col gap-5">
       {/* Mini-filters */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {ROLE_FILTER_OPTIONS.map((opt) => (
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {PRIMARY_ROLE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => setRoleFilter(opt.value)}
+                aria-pressed={roleFilter === opt.value}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs font-medium transition-all",
+                  roleFilter === opt.value
+                    ? "border-primary/50 bg-primary/15 text-primary"
+                    : "border-white/10 bg-white/5 text-muted-foreground hover:border-white/20 hover:text-foreground"
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+            {!showAllRoles && activeExtraOption && (
+              <button
+                onClick={() => setRoleFilter(activeExtraOption.value)}
+                aria-pressed={true}
+                className="rounded-full border border-primary/50 bg-primary/15 px-3 py-1 text-xs font-medium text-primary transition-all"
+              >
+                {activeExtraOption.label}
+              </button>
+            )}
             <button
-              key={opt.value}
-              onClick={() => setRoleFilter(opt.value)}
-              aria-pressed={roleFilter === opt.value}
+              onClick={() => setShowAllRoles((v) => !v)}
+              aria-expanded={showAllRoles}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium transition-all",
-                roleFilter === opt.value
-                  ? "border-primary/50 bg-primary/15 text-primary"
-                  : "border-white/10 bg-white/5 text-muted-foreground hover:border-white/20 hover:text-foreground"
+                "flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-all",
+                showAllRoles
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-white/15 bg-white/5 text-muted-foreground hover:border-white/25 hover:text-foreground"
               )}
             >
-              {opt.label}
+              <span>{showAllRoles ? "Moins de métiers" : "Plus de métiers"}</span>
+              <ChevronDown
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform",
+                  showAllRoles && "rotate-180"
+                )}
+              />
             </button>
-          ))}
+          </div>
+          <button
+            onClick={() => setDisponibleOnly(!disponibleOnly)}
+            aria-pressed={disponibleOnly}
+            className={cn(
+              "ml-auto flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all",
+              disponibleOnly
+                ? "border-primary/50 bg-primary/15 text-primary"
+                : "border-white/10 bg-white/5 text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <span className={cn("h-1.5 w-1.5 rounded-full", disponibleOnly ? "bg-primary animate-pulse" : "bg-white/30")} />
+            Disponibles
+          </button>
         </div>
-        <button
-          onClick={() => setDisponibleOnly(!disponibleOnly)}
-          aria-pressed={disponibleOnly}
-          className={cn(
-            "ml-auto flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all",
-            disponibleOnly
-              ? "border-primary/50 bg-primary/15 text-primary"
-              : "border-white/10 bg-white/5 text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <span className={cn("h-1.5 w-1.5 rounded-full", disponibleOnly ? "bg-primary animate-pulse" : "bg-white/30")} />
-          Disponibles
-        </button>
+
+        {showAllRoles && (
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/10 bg-white/3 p-2.5">
+            {EXTRA_ROLE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => setRoleFilter(opt.value)}
+                aria-pressed={roleFilter === opt.value}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs font-medium transition-all",
+                  roleFilter === opt.value
+                    ? "border-primary/50 bg-primary/15 text-primary"
+                    : "border-white/10 bg-white/5 text-muted-foreground hover:border-white/20 hover:text-foreground"
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Results count */}
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground tabular-nums">
         {filtered.length} talent{filtered.length !== 1 ? "s" : ""} correspondant{filtered.length !== 1 ? "s" : ""}
       </p>
 
@@ -315,17 +386,13 @@ function TalentsTab({
                 ville. Complétez votre profil, ou explorez la carte en attendant.
               </p>
               <div className="mt-4 flex justify-center gap-2">
-                <Link to="/talents">
-                  <Button variant="ghost" size="sm" className="border border-white/15 bg-white/5">
-                    Explorer la carte
-                  </Button>
-                </Link>
+                <Button variant="ghost" size="sm" className="border border-white/15 bg-white/5" asChild>
+                  <Link to="/talents">Explorer la carte</Link>
+                </Button>
                 {user && (
-                  <Link to="/profil/edit">
-                    <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                      Compléter mon profil
-                    </Button>
-                  </Link>
+                  <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90" asChild>
+                    <Link to="/profil/edit">Compléter mon profil</Link>
+                  </Button>
                 )}
               </div>
             </>
@@ -371,9 +438,7 @@ const TalentCard = React.memo(function TalentCard({ match, isLoggedIn }: { match
   const { profile, score, reasons } = match;
 
   return (
-    <div className="glass-panel group relative flex flex-col overflow-hidden rounded-xl border border-white/10 p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_8px_32px_rgba(78,222,163,0.08)]">
-      <div className="absolute left-0 top-0 h-full w-0.5 bg-gradient-to-b from-map-accent to-primary opacity-0 transition-opacity group-hover:opacity-100" />
-
+    <div className="glass-panel group relative flex flex-col overflow-hidden rounded-xl border border-white/10 p-5 transition-colors hover:border-primary/40">
       <div className="flex items-start gap-3">
         <div className="relative shrink-0">
           <Avatar className="h-12 w-12 border-2 border-white/10 transition-colors group-hover:border-primary/40">
@@ -384,10 +449,7 @@ const TalentCard = React.memo(function TalentCard({ match, isLoggedIn }: { match
           </Avatar>
           {profile.open_to_collaboration && (
             <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-background bg-background">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
+              <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
           )}
         </div>
@@ -400,15 +462,15 @@ const TalentCard = React.memo(function TalentCard({ match, isLoggedIn }: { match
             >
               {profile.full_name}
             </Link>
-            <div className="flex shrink-0 items-center gap-1 rounded border border-map-accent/30 bg-map-accent/10 px-2 py-0.5 text-[11px] font-bold text-map-accent">
-              <Zap className="h-2.5 w-2.5" />
+            <div className="flex shrink-0 items-center gap-1 rounded border border-map-accent/30 bg-map-accent/10 px-2 py-0.5 text-xs font-bold text-map-accent tabular-nums">
+              <Zap className="h-3 w-3" />
               {score}%
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
             {ROLE_TYPE_LABELS[profile.role_type]} · {EXPERIENCE_LABELS[profile.experience_level]}
           </p>
-          <div className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+          <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
             <MapPin className="h-3 w-3 shrink-0" />
             <span className="truncate">{profile.city || "Congo"}</span>
           </div>
@@ -421,7 +483,7 @@ const TalentCard = React.memo(function TalentCard({ match, isLoggedIn }: { match
           {reasons.map((r) => (
             <span
               key={r}
-              className="rounded-full border border-primary/20 bg-primary/8 px-2 py-0.5 text-[10px] font-medium text-primary/80"
+              className="rounded-full border border-primary/20 bg-primary/8 px-2 py-0.5 text-xs font-medium text-primary/90"
             >
               {r}
             </span>
@@ -432,12 +494,12 @@ const TalentCard = React.memo(function TalentCard({ match, isLoggedIn }: { match
       {/* Tech tags */}
       <div className="mt-3 flex flex-wrap gap-1.5">
         {profile.tech_stack.slice(0, 3).map((tech) => (
-          <span key={tech} className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-muted-foreground">
+          <span key={tech} className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-xs text-muted-foreground">
             {tech}
           </span>
         ))}
         {profile.tech_stack.length > 3 && (
-          <span className="text-[10px] text-muted-foreground/50">+{profile.tech_stack.length - 3}</span>
+          <span className="text-xs tabular-nums text-muted-foreground">+{profile.tech_stack.length - 3}</span>
         )}
       </div>
 
@@ -576,10 +638,10 @@ function ProjetsTab({
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground tabular-nums">
         {displayList.length} projet{displayList.length !== 1 ? "s" : ""} disponible{displayList.length !== 1 ? "s" : ""}
         {profile && projectMatches.length > 0 && (
-          <span className="ml-1 text-primary/70">· triés par compatibilité</span>
+          <span className="ml-1 text-primary/80">· triés par compatibilité</span>
         )}
       </p>
 
@@ -603,7 +665,7 @@ function ProjetsTab({
           {loadError ? (
             <>
               <p className="text-sm text-muted-foreground">{loadError}</p>
-              <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground/70">
+              <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
                 Vérifiez votre connexion, puis réessayez.
               </p>
             </>
@@ -617,12 +679,12 @@ function ProjetsTab({
                 compétences recherchées. Lancez le premier.
               </p>
               <div className="mt-4 flex justify-center">
-                <Link to={user ? "/projet/nouveau" : "/login"}>
-                  <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90" asChild>
+                  <Link to={user ? "/projet/nouveau" : "/login"}>
                     <Briefcase className="h-3.5 w-3.5" />
                     {user ? "Publier un projet" : "Se connecter pour publier"}
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </>
           )}
@@ -679,26 +741,24 @@ const ProjectCard = React.memo(function ProjectCard({
   const dotClass = PRIORITY_DOT[priority] ?? PRIORITY_DOT["Ouvert"];
 
   return (
-    <div className="glass-panel group relative flex flex-col overflow-hidden rounded-xl border border-white/10 p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_8px_32px_rgba(78,222,163,0.08)]">
-      <div className="absolute right-0 top-0 h-24 w-24 rounded-bl-full bg-primary/5 transition-transform duration-300 group-hover:scale-110" />
-
+    <div className="glass-panel group relative flex flex-col overflow-hidden rounded-xl border border-white/10 p-5 transition-colors hover:border-primary/40">
       <div className="relative flex flex-col gap-3 flex-1">
         {/* Header */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="truncate text-sm font-semibold text-foreground">{project.title}</h3>
-            <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
               {project.location ?? "Congo"} · {project.project_type ?? "Projet"}
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <div className={`flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[11px] font-semibold ${priorityClass}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${dotClass} animate-pulse`} />
+            <div className={`flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold ${priorityClass}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
               {priority}
             </div>
             {score !== undefined && (
-              <div className="flex items-center gap-1 rounded border border-map-accent/30 bg-map-accent/10 px-2 py-0.5 text-[10px] font-bold text-map-accent">
-                <Zap className="h-2.5 w-2.5" />
+              <div className="flex items-center gap-1 rounded border border-map-accent/30 bg-map-accent/10 px-2 py-0.5 text-xs font-bold text-map-accent tabular-nums">
+                <Zap className="h-3 w-3" />
                 {score}%
               </div>
             )}
@@ -714,7 +774,7 @@ const ProjectCard = React.memo(function ProjectCard({
             {reasons.map((r) => (
               <span
                 key={r}
-                className="rounded-full border border-primary/20 bg-primary/8 px-2 py-0.5 text-[10px] font-medium text-primary/80"
+                className="rounded-full border border-primary/20 bg-primary/8 px-2 py-0.5 text-xs font-medium text-primary/90"
               >
                 {r}
               </span>
@@ -725,7 +785,7 @@ const ProjectCard = React.memo(function ProjectCard({
         {/* Tech tags */}
         <div className="flex flex-wrap gap-1">
           {project.tech_stack.slice(0, 4).map((t) => (
-            <span key={t} className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-muted-foreground">
+            <span key={t} className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-xs text-muted-foreground">
               {t}
             </span>
           ))}
@@ -735,12 +795,12 @@ const ProjectCard = React.memo(function ProjectCard({
         <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-3">
           <div className="flex flex-col gap-0.5">
             {project.budget && (
-              <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <DollarSign className="h-3 w-3 shrink-0" />
                 {project.budget}
               </div>
             )}
-            <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <CalendarClock className="h-3 w-3 shrink-0" />
               {relativeTime(project.created_at)}
             </div>
@@ -769,12 +829,17 @@ const ProjectCard = React.memo(function ProjectCard({
               )}
             </button>
           ) : (
-            <Link to="/login">
-              <button className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:border-primary/30 hover:text-primary">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-semibold text-muted-foreground hover:border-primary/30 hover:text-primary"
+              asChild
+            >
+              <Link to="/login">
                 <ArrowRight className="h-3.5 w-3.5" />
                 Voir
-              </button>
-            </Link>
+              </Link>
+            </Button>
           )}
         </div>
       </div>
@@ -804,18 +869,18 @@ function ConnexionsTab({ user }: { user: User | null }) {
   if (!user) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-          <Users className="h-7 w-7 text-muted-foreground/50" />
+        <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+          <Users className="h-7 w-7 text-muted-foreground" />
         </div>
         <p className="text-sm text-muted-foreground">
           Connectez-vous pour gérer vos demandes et contacts.
         </p>
-        <Link to="/login">
-          <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
+        <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90" asChild>
+          <Link to="/login">
             <LogIn className="h-4 w-4" />
             Se connecter
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
     );
   }
@@ -839,7 +904,7 @@ function ConnexionsTab({ user }: { user: User | null }) {
         <div className="mb-3 flex items-center gap-2 border-b border-white/10 pb-3">
           <h2 className="text-sm font-semibold text-foreground">Demandes reçues</h2>
           {totalPending > 0 && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground tabular-nums">
               {totalPending}
             </span>
           )}
@@ -869,13 +934,13 @@ function ConnexionsTab({ user }: { user: User | null }) {
       <section>
         <div className="mb-3 flex items-center gap-2 border-b border-white/10 pb-3">
           <h2 className="text-sm font-semibold text-foreground">Mes connexions</h2>
-          <span className="text-xs text-muted-foreground">{accepted.length}</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{accepted.length}</span>
         </div>
         {accepted.length === 0 ? (
           <div className="py-8 text-center">
             <UserPlus className="mx-auto mb-3 h-8 w-8 text-muted-foreground/30" />
             <p className="text-sm text-muted-foreground">Vous n'avez pas encore de connexions.</p>
-            <p className="mt-1 text-xs text-muted-foreground/60">
+            <p className="mt-1 text-xs text-muted-foreground">
               Envoyez des demandes depuis l'onglet Talents.
             </p>
           </div>
@@ -914,7 +979,7 @@ const ConnectionRow = React.memo(function ConnectionRow({
   mode: "incoming" | "connected";
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+    <div className="glass-panel flex items-center gap-3 rounded-xl border border-white/10 px-4 py-3">
       <Avatar className="h-9 w-9 shrink-0 border border-white/10">
         <AvatarImage src={partner.avatar_url} alt={partner.full_name} />
         <AvatarFallback className="bg-primary/20 text-primary text-xs font-semibold">
@@ -929,15 +994,15 @@ const ConnectionRow = React.memo(function ConnectionRow({
         >
           {partner.full_name}
         </Link>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {mode === "incoming" ? (
             <>
-              <Clock className="inline-block h-2.5 w-2.5 mr-0.5 -mt-0.5" />
+              <Clock className="inline-block h-3 w-3 mr-1 -mt-0.5" />
               {relativeTime(conn.created_at)}
             </>
           ) : (
             <>
-              <CheckCircle2 className="inline-block h-2.5 w-2.5 mr-0.5 -mt-0.5 text-primary" />
+              <CheckCircle2 className="inline-block h-3 w-3 mr-1 -mt-0.5 text-primary" />
               Connecté
             </>
           )}
@@ -953,12 +1018,12 @@ const ConnectionRow = React.memo(function ConnectionRow({
             compact
           />
         ) : (
-          <Link to={`/messages?to=${partner.username}`}>
-            <Button size="sm" variant="ghost" className="h-8 gap-1 border border-white/10 bg-white/5 px-3 text-xs hover:border-primary/30 hover:text-primary">
+          <Button size="sm" variant="ghost" className="h-8 gap-1 border border-white/10 bg-white/5 px-3 text-xs hover:border-primary/30 hover:text-primary" asChild>
+            <Link to={`/messages?to=${partner.username}`}>
               <MessageSquare className="h-3.5 w-3.5" />
               Message
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         )}
       </div>
     </div>

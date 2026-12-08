@@ -406,7 +406,7 @@ export const CongoMap = React.memo(function CongoMap({ profiles, onProfileClick,
 
     const reveal = () => {
       // Profiles share a single city coordinate, so the focused one is usually
-      // inside a cluster — zoomToShowLayer spiderfies it open, then we show its card.
+      // inside a cluster : zoomToShowLayer spiderfies it open, then we show its card.
       cluster.zoomToShowLayer(marker, () => marker.openPopup());
     };
 

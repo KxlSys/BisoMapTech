@@ -320,7 +320,7 @@ export async function updateProfile(
 }
 
 /**
- * Idempotent profile write — guarantees a row exists for the given userId.
+ * Idempotent profile write : guarantees a row exists for the given userId.
  *
  * This is the safe default for onboarding and edits where we cannot trust
  * that the OAuth-callback insert succeeded. The caller MUST provide the

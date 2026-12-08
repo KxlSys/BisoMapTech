@@ -230,7 +230,7 @@ export interface Place {
 
 export type ProjectType = "Startup" | "Public" | "ONG" | "Personnel";
 
-/** Helper type — sous-ensemble de Profile affiché sur les cartes projet */
+/** Helper type : sous-ensemble de Profile affiché sur les cartes projet */
 export type ProjectAuthor = Pick<
   Profile,
   "id" | "username" | "full_name" | "avatar_url"

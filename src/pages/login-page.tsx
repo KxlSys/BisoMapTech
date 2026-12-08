@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
-import { GitBranch, MapPin, Users, Code, Handshake } from "lucide-react";
+import { Map, MapPin, Users, Code, Handshake } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/store/auth-store";
 import { usePlatformStats } from "@/hooks/use-platform-stats";
@@ -27,20 +28,13 @@ export function LoginPage() {
 
   return (
     <div className="flex flex-1">
-      {/* ── Branding panel (desktop only) ── */}
+      {/* Branding panel (desktop only) */}
       <div className="relative hidden lg:flex lg:w-5/12 flex-col justify-between overflow-hidden border-r border-white/8 p-12">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute right-0 top-0 h-80 w-80 -translate-y-1/3 translate-x-1/3 rounded-full bg-primary/10 blur-[80px]" />
-          <div className="absolute bottom-0 left-0 h-64 w-64 translate-y-1/3 -translate-x-1/3 rounded-full bg-primary/5 blur-[80px]" />
-          <div
-            className="absolute inset-0 opacity-[0.03]"
-            style={{ backgroundImage: "radial-gradient(oklch(0.82 0.16 155) 1px, transparent 1px)", backgroundSize: "28px 28px" }}
-          />
-        </div>
-
         <div className="relative z-10">
           <Link to="/" className="mb-16 flex items-center gap-2 text-primary">
-            <MapPin className="h-5 w-5" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/20">
+              <Map className="h-4 w-4 text-primary" aria-hidden="true" />
+            </div>
             <span className="text-lg font-bold tracking-tight text-foreground">BisoMapTech</span>
           </Link>
 
@@ -85,20 +79,20 @@ export function LoginPage() {
         </div>
       </div>
 
-      {/* ── Form panel ── */}
+      {/* Form panel */}
       <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
-        <div className="pointer-events-none fixed left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/5 blur-[100px]" />
-
         <div className="relative z-10 w-full max-w-sm">
           {/* Mobile logo */}
           <Link to="/" className="mb-8 flex items-center gap-2 text-primary lg:hidden">
-            <MapPin className="h-5 w-5" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/20">
+              <Map className="h-4 w-4 text-primary" aria-hidden="true" />
+            </div>
             <span className="text-base font-bold tracking-tight text-foreground">BisoMapTech</span>
           </Link>
 
           <div className="mb-7">
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
-              Rejoindre <span className="text-primary">l'écosystème</span>
+              Rejoindre <span className="text-primary">la communauté</span>
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               Connectez-vous pour apparaître sur la carte.
@@ -110,17 +104,17 @@ export function LoginPage() {
             <Button
               onClick={handleSignIn}
               size="lg"
-              className="w-full gap-2.5 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-[0_4px_20px_oklch(0.82_0.16_155/30%)]"
+              className="w-full gap-2.5 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold"
             >
-              <GitBranch className="h-4 w-4" />
+              <GitHubIcon className="h-4 w-4" />
               Continuer avec GitHub
             </Button>
-            <p className="text-center text-[11px] text-muted-foreground">
-              Recommandé — synchronise vos repositories automatiquement
+            <p className="text-center text-xs text-muted-foreground">
+              Connexion en un clic avec votre compte GitHub. Importe automatiquement vos projets publics.
             </p>
 
-            <p className="text-center text-[11px] text-muted-foreground/70">
-              Un compte GitHub est requis pour rejoindre la carte.
+            <p className="text-center text-xs text-muted-foreground">
+              Un compte GitHub est actuellement requis pour créer votre profil.
             </p>
           </div>
         </div>

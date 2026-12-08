@@ -47,7 +47,7 @@ describe("buildProfileMeta", () => {
 
   it("met le nom, le métier et la ville dans le titre", () => {
     const meta = buildProfileMeta(base);
-    expect(meta.title).toBe("Kalel Damba — Fullstack · Brazzaville | BisoMapTech");
+    expect(meta.title).toBe("Kalel Damba, Fullstack · Brazzaville | BisoMapTech");
   });
 
   it("utilise la bio comme description", () => {
