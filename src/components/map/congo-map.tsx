@@ -9,10 +9,9 @@ import { useTheme } from "@/components/theme-provider";
 import { escapeHtml } from "@/lib/profile-service";
 import { isSafeUrl } from "@/lib/url-utils";
 
-const LIGHT_TILES = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-const DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>';
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 const CONGO_CENTER: L.LatLngExpression = [-2.8, 15.2];
 const CONGO_ZOOM = 6;
@@ -217,9 +216,11 @@ export const CongoMap = React.memo(function CongoMap({ profiles, onProfileClick,
       (theme === "system" &&
         window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-    tileLayerRef.current = L.tileLayer(isDark ? DARK_TILES : LIGHT_TILES, {
+    containerRef.current.classList.toggle("biso-map-dark", isDark);
+
+    tileLayerRef.current = L.tileLayer(TILE_URL, {
       attribution: TILE_ATTRIBUTION,
-      maxZoom: 13,
+      maxZoom: 19,
     }).addTo(mapRef.current);
 
     markersRef.current = L.markerClusterGroup({
@@ -273,14 +274,14 @@ export const CongoMap = React.memo(function CongoMap({ profiles, onProfileClick,
   }, [onBoundsChange]);
 
   useEffect(() => {
-    if (!tileLayerRef.current || !mapRef.current) return;
+    if (!containerRef.current) return;
 
     const isDark =
       theme === "dark" ||
       (theme === "system" &&
         window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-    tileLayerRef.current.setUrl(isDark ? DARK_TILES : LIGHT_TILES);
+    containerRef.current.classList.toggle("biso-map-dark", isDark);
   }, [theme]);
 
   // Synchronisation incrémentale des marqueurs.
