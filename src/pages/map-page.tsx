@@ -129,11 +129,19 @@ export function MapPage() {
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-center justify-between border-b border-white/8 px-6 py-3">
             <h3 className="text-sm font-semibold text-foreground">
-              {visibleProfiles.length} talent{visibleProfiles.length !== 1 ? "s" : ""}
-              {isAreaFiltered && (
-                <span className="ml-1 font-normal text-muted-foreground">
-                  sur {listProfiles.length}
-                </span>
+              {isLoading && visibleProfiles.length === 0 ? (
+                "Chargement…"
+              ) : error ? (
+                <span className="text-amber-400">Service indisponible</span>
+              ) : (
+                <>
+                  {visibleProfiles.length} talent{visibleProfiles.length !== 1 ? "s" : ""}
+                  {isAreaFiltered && (
+                    <span className="ml-1 font-normal text-muted-foreground">
+                      sur {listProfiles.length}
+                    </span>
+                  )}
+                </>
               )}
             </h3>
             <Link to="/contributeurs" className="text-xs font-medium text-primary hover:underline underline-offset-2">
@@ -161,14 +169,14 @@ export function MapPage() {
                 <div className="py-8 text-center">
                   <p className="text-sm text-muted-foreground">
                     {error
-                      ? "Chargement impossible"
+                      ? "Service momentanément indisponible"
                       : searchInArea && listProfiles.length > 0
                       ? "Aucun talent dans cette zone"
                       : "Aucun résultat"}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground/60">
                     {error
-                      ? "Vérifiez votre connexion, puis réessayez."
+                      ? "Impossible de joindre le serveur de données. Réessayez dans un instant."
                       : searchInArea && listProfiles.length > 0
                       ? "Dézoomez ou élargissez la recherche"
                       : "Modifiez vos filtres"}
@@ -235,13 +243,31 @@ export function MapPage() {
               Carte de la communauté tech
             </h1>
             <div className="mt-1 flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
-              <p className="text-sm font-semibold text-primary">
-                {profiles.length} contributeur{profiles.length !== 1 ? "s" : ""} au Congo
-              </p>
+              {isLoading && profiles.length === 0 ? (
+                <>
+                  <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                  <p className="text-sm font-medium text-muted-foreground">
+                    Chargement des profils…
+                  </p>
+                </>
+              ) : error ? (
+                <>
+                  <span className="inline-flex h-2 w-2 rounded-full bg-amber-400" />
+                  <p className="text-sm font-semibold text-amber-400">
+                    Données momentanément indisponibles
+                  </p>
+                </>
+              ) : (
+                <>
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                  </span>
+                  <p className="text-sm font-semibold text-primary">
+                    {profiles.length} contributeur{profiles.length !== 1 ? "s" : ""} au Congo
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </div>
