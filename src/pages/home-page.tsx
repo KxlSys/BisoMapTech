@@ -97,63 +97,68 @@ export function HomePage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="glass-panel rounded-2xl border border-white/10 p-6">
-          <div className="mb-3 flex items-center gap-2.5">
-            <Users className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-            <h2 className="text-xl font-bold">Talents</h2>
+        <div className="glass-panel flex flex-col justify-between rounded-xl border border-white/10 p-6">
+          <div>
+            <div className="mb-3 flex items-center gap-2.5">
+              <Users className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <h2 className="text-xl font-bold">Talents</h2>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Carte interactive des développeurs, designers et profils tech en République du Congo.
+            </p>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Carte interactive des développeurs, designers et profils tech en République du Congo.
-          </p>
-          <div className="mt-5">
-            <Link to="/talents">
-              <Button className="h-11 gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <Button asChild className="h-11 gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
+              <Link to="/talents">
                 Voir les talents
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" className="h-11 border border-white/15 bg-white/5 hover:bg-white/8 text-foreground font-semibold">
+              <Link to="/contributeurs">
+                Annuaire
+              </Link>
+            </Button>
           </div>
         </div>
 
-        <div className="glass-panel rounded-2xl border border-white/10 p-6">
-          <div className="mb-3 flex items-center gap-2.5">
-            <MapPin className="h-5 w-5 shrink-0 text-tertiary" aria-hidden="true" />
-            <h2 className="text-xl font-bold">Lieux</h2>
+        <div className="glass-panel flex flex-col justify-between rounded-xl border border-white/10 p-6">
+          <div>
+            <div className="mb-3 flex items-center gap-2.5">
+              <MapPin className="h-5 w-5 shrink-0 text-tertiary" aria-hidden="true" />
+              <h2 className="text-xl font-bold">Lieux</h2>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Hubs tech, coworkings, incubateurs et espaces utiles à la communauté.
+            </p>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Hubs tech, coworkings, incubateurs et espaces utiles à la communauté.
-          </p>
           <div className="mt-5">
-            <Link to="/lieux">
-              <Button
-                variant="outline"
-                className="h-11 gap-2 border-white/25 bg-white/10 font-semibold text-foreground hover:border-primary/40 hover:bg-white/15"
-              >
+            <Button asChild className="h-11 gap-2 border border-white/15 bg-white/5 hover:bg-white/8 text-foreground font-semibold">
+              <Link to="/lieux">
                 Voir les lieux
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </div>
 
-        <div className="glass-panel rounded-2xl border border-white/10 p-6">
-          <div className="mb-3 flex items-center gap-2.5">
-            <Handshake className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-            <h2 className="text-xl font-bold">Matching</h2>
+        <div className="glass-panel flex flex-col justify-between rounded-xl border border-white/10 p-6">
+          <div>
+            <div className="mb-3 flex items-center gap-2.5">
+              <Handshake className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <h2 className="text-xl font-bold">Matching</h2>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Trouvez des collaborateurs, rejoignez des projets ou déposez le vôtre.
+            </p>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Trouvez des collaborateurs, rejoignez des projets ou déposez le vôtre.
-          </p>
           <div className="mt-5">
-            <Link to="/matching">
-              <Button
-                variant="outline"
-                className="h-11 gap-2 border-white/25 bg-white/10 font-semibold text-foreground hover:border-primary/40 hover:bg-white/15"
-              >
-                Explorer les projets
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
+            <Button asChild className="h-11 gap-2 border border-white/15 bg-white/5 hover:bg-white/8 text-foreground font-semibold">
+              <Link to="/matching">
+                Explorer le matching
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

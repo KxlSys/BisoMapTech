@@ -1432,19 +1432,6 @@ export function AboutPage() {
               github.com/KxlSys/BisoMapTech
               <ExternalLink className="ml-auto h-3.5 w-3.5" aria-hidden="true" />
             </a>
-            <a
-              href="https://github.com/KxlSys/BisoMapTech/discussions"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
-            >
-              <MessageSquare
-                className="h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              Poser une question — Discussions communautaires
-              <ExternalLink className="ml-auto h-3.5 w-3.5" aria-hidden="true" />
-            </a>
           </div>
         </div>
 

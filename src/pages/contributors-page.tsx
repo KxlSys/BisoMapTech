@@ -54,7 +54,7 @@ const ProfileCard = React.memo(function ProfileCard({ profile }: { profile: Prof
       {/* Absolute overlay Link covering the whole card for easy clickability, with no nested interactive children inside it */}
       <Link
         to={`/contributeurs/${profile.username}`}
-        className="absolute inset-0 z-0 rounded-xl"
+        className="absolute inset-0 z-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         aria-label={`Voir le profil de ${profile.full_name}`}
       />
 
@@ -85,7 +85,7 @@ const ProfileCard = React.memo(function ProfileCard({ profile }: { profile: Prof
             <span className="truncate">{profile.city || "Congo"}</span>
           </div>
           {profile.open_to_collaboration && (
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/25 px-2 py-0.5 text-[11px] font-medium text-primary">
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/25 px-2 py-0.5 text-xs font-medium text-primary">
               Disponible
             </span>
           )}
@@ -115,7 +115,7 @@ const ProfileCard = React.memo(function ProfileCard({ profile }: { profile: Prof
         )}
         <div className="ml-auto flex items-center gap-2 pointer-events-auto">
           {lastSeen && (
-            <span className="text-[11px] text-muted-foreground/60 hidden sm:inline">
+            <span className="text-xs text-muted-foreground hidden sm:inline">
               {lastSeen}
             </span>
           )}
@@ -124,7 +124,7 @@ const ProfileCard = React.memo(function ProfileCard({ profile }: { profile: Prof
               href={sanitizeUrl(profile.github_url)}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground/60 hover:text-primary transition-colors relative z-20"
+              className="relative z-20 -m-1 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-white/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
               aria-label={`Voir le profil GitHub de ${profile.full_name}`}
             >
               <GitHubIcon className="h-4 w-4" />
@@ -177,10 +177,8 @@ export function ContributorsPage() {
           <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
             Contributeurs
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {error
-              ? "Chargement des profils temporairement indisponible"
-              : `${total.toLocaleString()} talent${total !== 1 ? "s" : ""} tech congolais`}
+          <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+            {total.toLocaleString()} talent{total !== 1 ? "s" : ""} tech congolais
           </p>
         </div>
 
@@ -241,7 +239,7 @@ export function ContributorsPage() {
               aria-pressed={isActive}
               onClick={() => setRoleType(isActive ? "" : pill.id)}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all",
+                "rounded-full border px-3 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70",
                 isActive
                   ? "border-primary/60 bg-primary/15 text-primary"
                   : "border-white/15 bg-white/5 text-muted-foreground hover:border-white/25 hover:text-foreground"
@@ -266,11 +264,9 @@ export function ContributorsPage() {
           <div className="mb-4 flex flex-col gap-3 border-b border-white/8 pb-4 sm:flex-row sm:items-start sm:justify-between">
             <ActiveFilterChips className="min-w-0 flex-1" />
             <div className="flex shrink-0 items-center gap-3 sm:justify-end">
-              {!error && (
-                <p className="text-xs text-muted-foreground">
-                  {total.toLocaleString()} résultat{total !== 1 ? "s" : ""}
-                </p>
-              )}
+              <p className="text-xs text-muted-foreground tabular-nums">
+                {total.toLocaleString()} résultat{total !== 1 ? "s" : ""}
+              </p>
               <SortSelect />
             </div>
           </div>
@@ -343,7 +339,7 @@ export function ContributorsPage() {
                 <ChevronLeft className="h-4 w-4" />
                 Précédent
               </Button>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 {page} / {totalPages}
               </span>
               <Button
@@ -377,30 +373,17 @@ export function ContributorsPage() {
             <div className="flex justify-center pt-3 pb-1">
               <div className="h-1 w-10 rounded-full bg-white/20" />
             </div>
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-              <p className="font-semibold text-sm text-foreground">Filtres</p>
-              <div className="flex items-center gap-2">
-                {hasActiveFilters && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={resetFilters}
-                    className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground hover:bg-white/5"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    Tout effacer
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label="Fermer les filtres"
-                  onClick={() => setMobileFilterOpen(false)}
-                  className="h-7 w-7 p-0 hover:bg-white/5"
-                >
-                  ×
-                </Button>
-              </div>
+            <div className="flex items-center justify-between px-4 py-3">
+              <p className="font-semibold text-sm">Filtres</p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setMobileFilterOpen(false)}
+                aria-label="Fermer les filtres"
+                className="h-7 w-7 p-0 hover:bg-white/5"
+              >
+                ×
+              </Button>
             </div>
             <div className="px-4 py-4">
               <FilterPanel compact hideSearch />
