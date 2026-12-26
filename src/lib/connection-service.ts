@@ -10,7 +10,7 @@ const PARTNER_FIELDS = "id, username, full_name, avatar_url, e2ee_public_key";
 
 /**
  * Derive the connection state between the current user and another member.
- * Pure function — easy to unit test and the single source of UI truth.
+ * Pure function : easy to unit test and the single source of UI truth.
  */
 export function deriveConnectionState(
   myId: string | undefined | null,
@@ -64,7 +64,7 @@ export async function sendConnectionRequest(
   return data as Connection;
 }
 
-/** Accept an incoming request (only the addressee may do this — enforced by DB). */
+/** Accept an incoming request (only the addressee may do this : enforced by DB). */
 export async function acceptConnection(connectionId: string): Promise<void> {
   const { error } = await supabase
     .from("connections")

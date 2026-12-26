@@ -44,28 +44,10 @@ export function AppLayout() {
         <Outlet />
       </main>
       {!isMapPage && (
-        <footer
-          className="hidden border-t border-white/10 py-3 md:block"
-          style={{ background: "oklch(0.10 0.025 240 / 80%)" }}
-        >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-muted-foreground">
-            <span>BisoMapTech &mdash; Cartographie de la communauté tech congolaise</span>
-            <nav aria-label="Pied de page" className="flex items-center gap-4">
-              <Link to="/a-propos" className="hover:text-foreground transition-colors">
-                À propos
-              </Link>
-              <a
-                href="https://github.com/KxlSys/BisoMapTech/discussions"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-foreground transition-colors"
-              >
-                Contact
-              </a>
-              <Link to="/a-propos#transparence" className="hover:text-foreground transition-colors">
-                Confidentialité
-              </Link>
-            </nav>
+        <footer className="hidden border-t border-white/10 py-3 md:block"
+          style={{ background: "oklch(0.10 0.025 240 / 80%)" }}>
+          <div className="mx-auto max-w-7xl px-4 text-center text-xs text-muted-foreground">
+            BisoMapTech : Cartographie de la communauté tech congolaise
           </div>
         </footer>
       )}

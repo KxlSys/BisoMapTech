@@ -163,7 +163,7 @@ export function FilterPanel({
             placeholder="Rechercher nom, compétence..."
             value={searchQuery}
             onChange={setSearchQuery}
-            className="bg-white/5 border-white/10 pl-8 h-9 text-sm placeholder:text-muted-foreground/60 focus-visible:ring-primary/30"
+            className="bg-white/5 border-white/10 pl-8 h-9 text-sm placeholder:text-muted-foreground focus-visible:ring-primary/30"
           />
         </div>
       )}
@@ -212,7 +212,12 @@ export function FilterPanel({
                         : "border-white/10 bg-white/5 text-muted-foreground hover:border-white/20 hover:bg-white/10 hover:text-foreground"
                     )}
                   >
-                    {family.label}
+                    <span className="text-[11px] font-bold">
+                      {ROLE_ICONS[value]}
+                    </span>
+                    <span className="text-[11px] leading-tight truncate w-full px-0.5">
+                      {label}
+                    </span>
                   </button>
                 );
               })}
@@ -320,7 +325,7 @@ export function FilterPanel({
           aria-controls="location-filter-content"
           className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-white/5 transition-colors text-left"
         >
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Localisation
             </span>
@@ -340,23 +345,36 @@ export function FilterPanel({
         {isLocationOpen && (
           <div id="location-filter-content" className="px-2.5 pb-3 pt-2 border-t border-white/5 bg-white/[0.02] space-y-2.5">
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-muted-foreground">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 Département
-              </label>
-              <Select
-                value={département || "all"}
-                onValueChange={(val) => {
-                  setDépartement(val);
-                  setCityFilter("");
-                }}
-              >
-                <SelectTrigger className="h-9 bg-white/5 border-white/10 text-xs">
-                  <SelectValue placeholder="Tous les départements" />
-                </SelectTrigger>
-                <SelectContent className="z-[1300]">
-                  <SelectItem value="all">Tous les départements</SelectItem>
-                  {departments.map((dep) => (
-                    <SelectItem key={dep} value={dep}>
+              </p>
+              <div className="flex max-h-20 flex-wrap gap-1 overflow-y-auto pr-1 scrollbar-thin">
+                <button
+                  onClick={() => setDépartement("all")}
+                  aria-pressed={!département || département === "all"}
+                  className={cn(
+                    "rounded-full border px-2 py-0.5 text-[11px] transition-all",
+                    !département || département === "all"
+                      ? "border-primary/60 bg-primary/15 text-primary"
+                      : "border-white/5 bg-white/5 text-muted-foreground hover:border-white/15 hover:text-foreground"
+                  )}
+                >
+                  Tous
+                </button>
+                {departments.map((dep) => {
+                  const isActive = département === dep;
+                  return (
+                    <button
+                      key={dep}
+                      aria-pressed={isActive}
+                      onClick={() => setDépartement(isActive ? "all" : dep)}
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 text-[11px] transition-all",
+                        isActive
+                          ? "border-primary/60 bg-primary/15 text-primary"
+                          : "border-white/5 bg-white/5 text-muted-foreground hover:border-white/15 hover:text-foreground"
+                      )}
+                    >
                       {dep}
                     </SelectItem>
                   ))}
@@ -365,28 +383,36 @@ export function FilterPanel({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-medium text-muted-foreground">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 Ville
-              </label>
-              <input
-                type="search"
-                value={cityFilter}
-                onChange={handleCityFilterChange}
-                placeholder="Filtrer une ville…"
-                aria-label="Filtrer la liste des villes"
-                className="h-8 w-full rounded-md border border-white/10 bg-white/5 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
-              />
-              <Select
-                value={city || "all"}
-                onValueChange={(val) => setCity(val)}
-              >
-                <SelectTrigger className="h-9 bg-white/5 border-white/10 text-xs">
-                  <SelectValue placeholder="Toutes les villes" />
-                </SelectTrigger>
-                <SelectContent className="z-[1300]">
-                  <SelectItem value="all">Toutes les villes</SelectItem>
-                  {filteredCities.map((c) => (
-                    <SelectItem key={c.name} value={c.name}>
+              </p>
+              <div className="flex max-h-20 flex-wrap gap-1 overflow-y-auto pr-1 scrollbar-thin">
+                <button
+                  onClick={() => setCity("all")}
+                  aria-pressed={!city || city === "all"}
+                  className={cn(
+                    "rounded-full border px-2 py-0.5 text-[11px] transition-all",
+                    !city || city === "all"
+                      ? "border-primary/60 bg-primary/15 text-primary"
+                      : "border-white/5 bg-white/5 text-muted-foreground hover:border-white/15 hover:text-foreground"
+                  )}
+                >
+                  Toutes
+                </button>
+                {cities.map((c) => {
+                  const isActive = city === c.name;
+                  return (
+                    <button
+                      key={c.name}
+                      aria-pressed={isActive}
+                      onClick={() => setCity(isActive ? "all" : c.name)}
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 text-[11px] transition-all",
+                        isActive
+                          ? "border-primary/60 bg-primary/15 text-primary"
+                          : "border-white/5 bg-white/5 text-muted-foreground hover:border-white/15 hover:text-foreground"
+                      )}
+                    >
                       {c.name}
                     </SelectItem>
                   ))}

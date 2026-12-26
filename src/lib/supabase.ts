@@ -61,7 +61,7 @@ const isValidAnonKey =
 
 export const isSupabaseConfigured = isValidSupabaseUrl && isValidAnonKey;
 
-// Mask helpers — values intentionally exposed: URLs are public, key shows only first 6 chars
+// Mask helpers : values intentionally exposed: URLs are public, key shows only first 6 chars
 // + length so we can tell from the prod console whether the build actually inlined them.
 const maskKey = (value: string) => {
   if (!value) return "(empty)";
@@ -92,7 +92,7 @@ console.info("[supabase-config]", supabaseConfigStatus);
 if (urlHasUnexpectedPath) {
   console.error(
     "[supabase-config] VITE_SUPABASE_URL contains a path (e.g. /rest/v1). " +
-      "Use only the project root, e.g. https://<ref>.supabase.co — supabase-js " +
+      "Use only the project root, e.g. https://<ref>.supabase.co : supabase-js " +
       "appends /auth/v1, /rest/v1 and /storage/v1 itself.",
     { urlPreview: supabaseUrl }
   );

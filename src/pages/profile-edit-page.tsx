@@ -10,12 +10,12 @@ import {
   MapPin,
   Code,
   Briefcase,
-  GitBranch,
   Globe,
   ExternalLink,
   Image as ImageIcon,
   AlertTriangle,
 } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/brand-icons";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -272,7 +272,7 @@ export function ProfileEditPage() {
 
   if (!user) return null;
 
-  // Initial load — show skeleton while waiting for the very first fetch.
+  // Initial load : show skeleton while waiting for the very first fetch.
   if (!profileLoaded) {
     return (
       <div className="mx-auto max-w-2xl px-4 pb-24 pt-6 md:pb-8">
@@ -518,7 +518,7 @@ export function ProfileEditPage() {
           </div>
         </section>
 
-        {/* Technologies — grouped by category so non-web disciplines are visible */}
+        {/* Technologies : grouped by category so non-web disciplines are visible */}
         <section className="glass-panel rounded-2xl border border-white/10 p-5">
           <div className="mb-4 flex items-center gap-2">
             <Code className="h-4 w-4 text-primary" />
@@ -583,7 +583,7 @@ export function ProfileEditPage() {
         {/* GitHub */}
         <section className="glass-panel rounded-2xl border border-white/10 p-5">
           <div className="mb-4 flex items-center gap-2">
-            <GitBranch className="h-4 w-4 text-primary" />
+            <GitHubIcon className="h-4 w-4 text-primary" />
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               GitHub
             </h2>

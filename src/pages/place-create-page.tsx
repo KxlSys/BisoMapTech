@@ -73,7 +73,7 @@ export function PlaceCreatePage() {
 
   const description = watch("description");
 
-  // Synchronous auth gate — no useEffect flash
+  // Synchronous auth gate : no useEffect flash
   if (!user) {
     return (
       <div className="mx-auto max-w-2xl px-4 pb-24 pt-6 md:pb-8">

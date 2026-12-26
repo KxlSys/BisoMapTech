@@ -132,22 +132,18 @@ function LoadingFallback() {
 
 function NotFoundPage() {
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center gap-5 px-4 pb-24 pt-16 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10">
-        <Compass className="h-8 w-8 text-primary" aria-hidden="true" />
-      </div>
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Page introuvable
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Cette adresse n'existe pas ou a été déplacée. Vous pouvez revenir à
-          l'accueil ou accéder directement aux espaces principaux.
-        </p>
-      </div>
+    <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 pb-24 pt-16 text-center">
+      <p className="text-sm font-semibold tracking-wider text-primary">Erreur 404</p>
+      <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+        <MapPin className="h-5 w-5 text-primary" aria-hidden="true" />
+        Page introuvable
+      </h1>
+      <p className="text-sm text-muted-foreground">
+        Cette adresse n'existe pas ou a été déplacée.
+      </p>
       <Link
         to="/"
-        className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_4px_16px_rgba(78,222,163,0.25)] transition-colors hover:bg-primary/90"
+        className="mt-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Retour à l'accueil

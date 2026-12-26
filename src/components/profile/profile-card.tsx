@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { MapPin, ExternalLink, Handshake } from "lucide-react";
+import { MapPin, Handshake } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/brand-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { Profile } from "@/types";
@@ -118,7 +119,7 @@ export const ProfileCard = React.memo(function ProfileCard({ profile, matchScore
             </span>
           )}
           {profile.github_url && (
-            <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground/40" />
+            <GitHubIcon className="ml-auto h-3.5 w-3.5 text-muted-foreground/60" />
           )}
         </div>
       </div>
