@@ -1,6 +1,6 @@
 import { X, RotateCcw } from "lucide-react";
 import { useFilterStore } from "@/store/filter-store";
-import { ROLE_TYPE_LABELS, EXPERIENCE_LABELS } from "@/lib/constants";
+import { ROLE_TYPE_LABELS, ROLE_FAMILY_LABELS, EXPERIENCE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface ActiveFilter {

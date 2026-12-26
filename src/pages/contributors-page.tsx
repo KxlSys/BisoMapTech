@@ -306,7 +306,7 @@ export function ContributorsPage() {
                 {error ? (
                   <>
                     <p className="font-semibold text-foreground">
-                      Impossible de charger les contributeurs
+                      Service momentanément indisponible
                     </p>
                     <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
                       Le service des profils est temporairement indisponible.

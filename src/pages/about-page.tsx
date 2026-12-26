@@ -16,6 +16,7 @@ import {
   Heart,
   Shield,
   Mail,
+  MessageSquare,
   ExternalLink,
   CheckCircle2,
   GitBranch,
@@ -24,10 +25,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sanitizeUrl } from "@/lib/url-utils";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn, getSafeUrl } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
-import { MOCK_PROFILES } from "@/lib/mock-data";
 import type { Profile } from "@/types";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -254,21 +253,6 @@ function computeStats(profiles: RawProfile[]): ComputedStats {
   };
 }
 
-const MOCK_STATS = computeStats(MOCK_PROFILES as unknown as RawProfile[]);
-
-const MOCK_SPOTLIGHT: SpotlightProfile[] = MOCK_PROFILES.slice(0, 3).map(
-  (p) => ({
-    id: p.id,
-    username: p.username,
-    full_name: p.full_name,
-    avatar_url: p.avatar_url,
-    role_type: p.role_type,
-    tech_stack: p.tech_stack.slice(0, 3),
-    city: p.city,
-    github_url: p.github_url,
-  })
-);
-
 // ── Static data ────────────────────────────────────────────────────────────
 
 const ROLE_LABELS: Record<string, string> = {
@@ -324,25 +308,25 @@ const TIMELINE = [
 const ROADMAP_DONE = [
   "Carte interactive des talents",
   "Système de profils vérifiés",
-  "Algorithme de matching",
-  "Messagerie sécurisée E2EE",
+  "Mise en relation par affinités (Matching)",
+  "Messagerie privée chiffrée",
   "Carte des lieux tech",
   "Espace projets",
 ];
 
 const ROADMAP_IN_PROGRESS = [
-  "Notifications temps réel",
+  "Notifications en temps réel",
   "Filtres avancés de recherche",
-  "Tableau de bord analytics",
+  "Statistiques de la communauté",
   "Système de réputation",
 ];
 
 const ROADMAP_PLANNED = [
-  "Application mobile native",
-  "API publique BisoMapTech",
+  "Application mobile dédiée",
+  "Ouverture des données publiques",
   "Programme d'ambassadeurs",
   "Partenariats universitaires",
-  "Mode offline (PWA)",
+  "Consultation hors connexion",
 ];
 
 const TEAM = [
@@ -367,7 +351,7 @@ const TEAM = [
     role: "Développeurs Actifs",
     avatar:
       "https://api.dicebear.com/9.x/initials/svg?seed=CC&backgroundColor=7c3aed",
-    github: "https://github.com/kaleldamba/bisomaptech/graphs/contributors",
+    github: "https://github.com/KxlSys/BisoMapTech/graphs/contributors",
     bio: "La communauté qui construit BisoMapTech au quotidien.",
   },
 ];
@@ -430,32 +414,41 @@ function useCountUp(
 // ── AboutPage ──────────────────────────────────────────────────────────────
 
 export function AboutPage() {
-  const [data, setData] = useState<ComputedStats>(MOCK_STATS);
-  const [spotlight, setSpotlight] =
-    useState<SpotlightProfile[]>(MOCK_SPOTLIGHT);
+  const [data, setData] = useState<ComputedStats | null>(null);
+  const [spotlight, setSpotlight] = useState<SpotlightProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isRealData, setIsRealData] = useState(false);
   const [animReady, setAnimReady] = useState(false);
   const reduced = useReducedMotion();
 
+  const isRealData = data !== null && data.total > 0;
+
   useEffect(() => {
+    let active = true;
     async function fetchData() {
+      const timeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("timeout")), 6000)
+      );
       try {
-        const [profilesRes, spotlightRes] = await Promise.all([
-          supabase
-            .from("profiles")
-            .select(
-              "role_type, experience_level, tech_stack, city, open_to_collaboration, created_at, last_seen_at"
-            ),
-          supabase
-            .from("profiles")
-            .select(
-              "id, username, full_name, avatar_url, role_type, tech_stack, city, github_url"
-            )
-            .eq("open_to_collaboration", true)
-            .order("last_seen_at", { ascending: false, nullsFirst: false })
-            .limit(6),
+        const [profilesRes, spotlightRes] = await Promise.race([
+          Promise.all([
+            supabase
+              .from("profiles")
+              .select(
+                "role_type, experience_level, tech_stack, city, open_to_collaboration, created_at, last_seen_at"
+              ),
+            supabase
+              .from("profiles")
+              .select(
+                "id, username, full_name, avatar_url, role_type, tech_stack, city, github_url"
+              )
+              .eq("open_to_collaboration", true)
+              .order("last_seen_at", { ascending: false, nullsFirst: false })
+              .limit(6),
+          ]),
+          timeout,
         ]);
+
+        if (!active) return;
 
         if (
           !profilesRes.error &&
@@ -463,7 +456,6 @@ export function AboutPage() {
           profilesRes.data.length > 0
         ) {
           setData(computeStats(profilesRes.data as RawProfile[]));
-          setIsRealData(true);
         }
         if (
           !spotlightRes.error &&
@@ -473,44 +465,58 @@ export function AboutPage() {
           setSpotlight(spotlightRes.data as SpotlightProfile[]);
         }
       } catch {
-        /* ignore — fallback to mock data */
+        /* Données indisponibles : les blocs statistiques restent masqués */
+      } finally {
+        if (active) setIsLoading(false);
       }
-      setIsLoading(false);
     }
     fetchData();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (!isLoading) {
+    if (!isLoading && isRealData) {
       const t = setTimeout(() => setAnimReady(true), 50);
       return () => clearTimeout(t);
     }
-  }, [isLoading]);
+  }, [isLoading, isRealData]);
 
   const maxGrowth = useMemo(
-    () => Math.max(...data.growth.map((d) => d.value), 1),
-    [data.growth]
+    () => (data ? Math.max(...data.growth.map((d) => d.value), 1) : 1),
+    [data]
   );
 
   const circumference = 2 * Math.PI * 15.9;
-  const dashFill = (data.collabRate / 100) * circumference;
+  const dashFill = ((data?.collabRate ?? 0) / 100) * circumference;
   const dashGap = circumference - dashFill;
 
-  const countTotal = useCountUp(data.total, animReady, reduced);
-  const countCities = useCountUp(data.totalCities, animReady, reduced);
-  const countTechs = useCountUp(data.allTechs, animReady, reduced);
-  const countActive = useCountUp(data.activeLastWeek, animReady, reduced);
+  const countTotal = useCountUp(data?.total ?? 0, animReady, reduced);
+  const countCities = useCountUp(data?.totalCities ?? 0, animReady, reduced);
+  const countTechs = useCountUp(data?.allTechs ?? 0, animReady, reduced);
+  const countActive = useCountUp(data?.activeLastWeek ?? 0, animReady, reduced);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-8">
+    <div className="mx-auto max-w-6xl overflow-x-clip px-4 pb-24 pt-6 md:pb-8">
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <section className="relative mb-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+      <section
+        className={cn(
+          "relative mb-12 grid grid-cols-1 gap-8 lg:items-center",
+          isRealData ? "lg:grid-cols-12" : "mx-auto max-w-3xl text-center"
+        )}
+      >
         <div className="pointer-events-none absolute -top-20 left-1/4 h-[400px] w-[400px] rounded-full bg-primary/8 blur-[100px]" />
         <div className="pointer-events-none absolute bottom-0 right-1/4 h-[300px] w-[300px] rounded-full bg-tertiary/6 blur-[80px]" />
 
         {/* Left col */}
-        <div className="relative z-10 col-span-1 space-y-6 lg:col-span-7">
+        <div
+          className={cn(
+            "relative z-10 col-span-1 space-y-6",
+            isRealData ? "lg:col-span-7" : "flex flex-col items-center"
+          )}
+        >
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-4 py-1.5 text-xs font-semibold text-primary">
             <span className="relative flex h-1.5 w-1.5">
               {!reduced && (
@@ -521,10 +527,10 @@ export function AboutPage() {
             Navigateur de l'Écosystème Numérique
           </div>
 
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight md:text-4xl lg:text-5xl">
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-foreground md:text-4xl lg:text-5xl">
             Cartographier l'Avenir des
             <br className="hidden sm:block" />
-            <span className="bg-gradient-to-r from-primary to-tertiary bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-primary via-emerald-300 to-teal-200 bg-clip-text text-transparent">
               {" "}
               Talents Tech Congolais
             </span>
@@ -538,38 +544,47 @@ export function AboutPage() {
             intermédiaires.
           </p>
 
-          <p className="max-w-xl text-sm text-muted-foreground">
-            Basé sur{" "}
-            <span className="font-semibold text-foreground">
-              {isLoading ? "..." : data.total.toLocaleString()} profils
-            </span>{" "}
-            enregistrés — de Brazzaville à Pointe-Noire.
-          </p>
+          {isRealData && data && (
+            <>
+              <p className="max-w-xl text-sm text-muted-foreground">
+                Basé sur{" "}
+                <span className="font-semibold text-foreground">
+                  {data.total.toLocaleString()} profils
+                </span>{" "}
+                enregistrés — de Brazzaville à Pointe-Noire.
+              </p>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatPill
-              icon={Users}
-              value={isLoading ? "..." : countTotal.toLocaleString()}
-              label="Talents"
-            />
-            <StatPill
-              icon={MapPin}
-              value={isLoading ? "..." : `${countCities}+`}
-              label="Villes"
-            />
-            <StatPill
-              icon={Globe}
-              value={isLoading ? "..." : `${countTechs}+`}
-              label="Technologies"
-            />
-            <StatPill
-              icon={TrendingUp}
-              value={isLoading ? "..." : `${countActive}`}
-              label="Actifs / 7j"
-            />
-          </div>
+              <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatPill
+                  icon={Users}
+                  value={countTotal.toLocaleString()}
+                  label="Talents"
+                />
+                <StatPill
+                  icon={MapPin}
+                  value={`${countCities}+`}
+                  label="Villes"
+                />
+                <StatPill
+                  icon={Globe}
+                  value={`${countTechs}+`}
+                  label="Technologies"
+                />
+                <StatPill
+                  icon={TrendingUp}
+                  value={`${countActive}`}
+                  label="Actifs / 7j"
+                />
+              </div>
+            </>
+          )}
 
-          <div className="flex flex-wrap gap-3">
+          <div
+            className={cn(
+              "flex flex-wrap gap-3",
+              !isRealData && "justify-center"
+            )}
+          >
             <Link to="/profil/edit">
               <Button className="gap-2 bg-primary font-semibold text-primary-foreground shadow-[0_4px_16px_rgba(78,222,163,0.25)] hover:bg-primary/90">
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
@@ -588,16 +603,16 @@ export function AboutPage() {
           </div>
         </div>
 
-        {/* Right panel — desktop */}
-        <div className="col-span-1 hidden lg:col-span-5 lg:block">
-          <div className="glass-panel relative overflow-hidden rounded-2xl border border-white/10 p-6">
-            <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/15 blur-2xl" />
+        {/* Right panel — desktop (only when live data is available) */}
+        {isRealData && data && (
+          <div className="col-span-1 hidden lg:col-span-5 lg:block">
+            <div className="glass-panel relative overflow-hidden rounded-2xl border border-white/10 p-6">
+              <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/15 blur-2xl" />
 
-            <div className="relative z-10 mb-6 flex items-start justify-between">
-              <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
-                <TrendingUp className="h-5 w-5 text-primary" aria-hidden="true" />
-              </div>
-              {isRealData && (
+              <div className="relative z-10 mb-6 flex items-start justify-between">
+                <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
+                  <TrendingUp className="h-5 w-5 text-primary" aria-hidden="true" />
+                </div>
                 <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
                   <span className="relative flex h-2 w-2">
                     {!reduced && (
@@ -609,129 +624,108 @@ export function AboutPage() {
                     Données en Direct
                   </span>
                 </div>
-              )}
-            </div>
+              </div>
 
-            <div className="relative z-10 space-y-5">
-              {(data.roles.length > 0
-                ? data.roles.slice(0, 3)
-                : [
-                    { label: "Développeurs", pct: 0, color: "bg-primary" },
-                    { label: "Enseignants", pct: 0, color: "bg-chart-4" },
-                    { label: "Autres profils", pct: 0, color: "bg-chart-5" },
-                  ]
-              ).map(({ label, pct }, i) => {
-                const style = ROLE_PANEL_STYLES[i] ?? ROLE_PANEL_STYLES[0];
-                return (
-                  <div key={label}>
-                    <div className="mb-1.5 flex justify-between text-xs">
-                      <span className="text-muted-foreground">{label}</span>
-                      <span className={cn("font-bold", style.text)}>{pct}%</span>
-                    </div>
-                    <div
-                      className="h-1.5 overflow-hidden rounded-full bg-white/8"
-                      role="progressbar"
-                      aria-valuenow={pct}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={label}
-                    >
+              <div className="relative z-10 space-y-5">
+                {data.roles.slice(0, 3).map(({ label, pct }, i) => {
+                  const style = ROLE_PANEL_STYLES[i] ?? ROLE_PANEL_STYLES[0];
+                  return (
+                    <div key={label}>
+                      <div className="mb-1.5 flex justify-between text-xs">
+                        <span className="text-muted-foreground">{label}</span>
+                        <span className={cn("font-bold", style.text)}>{pct}%</span>
+                      </div>
                       <div
-                        className={cn(
-                          "h-full rounded-full bg-gradient-to-r transition-all duration-700",
-                          style.gradient
-                        )}
-                        style={{
-                          width: animReady ? `${pct}%` : "0%",
-                          transitionDelay: `${i * 120}ms`,
-                        }}
-                      />
+                        className="h-1.5 overflow-hidden rounded-full bg-white/8"
+                        role="progressbar"
+                        aria-valuenow={pct}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={label}
+                      >
+                        <div
+                          className={cn(
+                            "h-full rounded-full bg-gradient-to-r transition-all duration-700",
+                            style.gradient
+                          )}
+                          style={{
+                            width: animReady ? `${pct}%` : "0%",
+                            transitionDelay: `${i * 120}ms`,
+                          }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
 
-            <div className="relative z-10 mt-8 text-right">
-              <p className="text-4xl font-extrabold text-foreground">
-                {isLoading ? "..." : `${data.total.toLocaleString()}+`}
-              </p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Membres Actifs Cartographiés
-              </p>
+              <div className="relative z-10 mt-8 text-right">
+                <p className="text-4xl font-extrabold text-foreground">
+                  {data.total.toLocaleString()}+
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  Membres Actifs Cartographiés
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </section>
 
-      {/* ── Bento stats ───────────────────────────────────────────────── */}
-      <div className="mb-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-
-        {/* Monthly growth chart */}
-        <div className="glass-panel col-span-full rounded-2xl border border-white/10 p-6 md:col-span-2 lg:col-span-1">
-          <div className="mb-1 flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Inscriptions
-            </span>
-          </div>
-          {isLoading ? (
-            <>
-              <Skeleton className="mb-4 h-12 w-28" />
-              <Skeleton className="h-16 w-full" />
-            </>
-          ) : (
-            <>
-              <div className="mb-5 flex items-end gap-3">
-                <span className="text-5xl font-extrabold text-primary">
-                  {data.total}
-                </span>
-                <span className="mb-1.5 text-sm text-muted-foreground">
-                  contributeurs inscrits
-                </span>
-              </div>
-              <div className="flex h-16 items-end gap-1.5">
-                {data.growth.map((d, i) => (
-                  <div
-                    key={i}
-                    className="flex flex-1 flex-col items-center gap-1"
-                  >
-                    <div
-                      className="w-full rounded-t-sm bg-primary/50 transition-all"
-                      style={{
-                        height: animReady
-                          ? `${((d.value || 1) / maxGrowth) * 52}px`
-                          : "0px",
-                        transitionDuration: "700ms",
-                        transitionDelay: `${i * 80}ms`,
-                      }}
-                    />
-                    <span className="text-xs text-muted-foreground">
-                      {d.month}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-          <p className="mt-2 text-[10px] text-muted-foreground/50">
-            Inscriptions par mois — 6 derniers mois
-          </p>
-        </div>
-
-        {/* Collab rate donut */}
-        <div className="glass-panel rounded-2xl border border-white/10 p-6">
-          <div className="mb-1 flex items-center gap-2">
-            <Award className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Collaboration
-            </span>
-          </div>
-          {isLoading ? (
-            <div className="flex justify-center py-6">
-              <Skeleton className="h-28 w-28 rounded-full" />
+      {/* ── Bento stats (affiché uniquement si les données réelles sont chargées) ── */}
+      {isRealData && data ? (
+        <div className="mb-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {/* Monthly growth chart */}
+          <div className="glass-panel col-span-full rounded-2xl border border-white/10 p-6 md:col-span-2 lg:col-span-1">
+            <div className="mb-1 flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Inscriptions
+              </span>
             </div>
-          ) : (
+            <div className="mb-5 flex items-end gap-3">
+              <span className="text-5xl font-extrabold text-primary">
+                {data.total}
+              </span>
+              <span className="mb-1.5 text-sm text-muted-foreground">
+                contributeurs inscrits
+              </span>
+            </div>
+            <div className="flex h-16 items-end gap-1.5">
+              {data.growth.map((d, i) => (
+                <div
+                  key={i}
+                  className="flex flex-1 flex-col items-center gap-1"
+                >
+                  <div
+                    className="w-full rounded-t-sm bg-primary/50 transition-all"
+                    style={{
+                      height: animReady
+                        ? `${((d.value || 1) / maxGrowth) * 52}px`
+                        : "0px",
+                      transitionDuration: "700ms",
+                      transitionDelay: `${i * 80}ms`,
+                    }}
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    {d.month}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-[10px] text-muted-foreground/50">
+              Inscriptions par mois — 6 derniers mois
+            </p>
+          </div>
+
+          {/* Collab rate donut */}
+          <div className="glass-panel rounded-2xl border border-white/10 p-6">
+            <div className="mb-1 flex items-center gap-2">
+              <Award className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Collaboration
+              </span>
+            </div>
             <div className="my-4 flex items-center justify-center">
               <div className="relative h-28 w-28">
                 <svg
@@ -772,34 +766,26 @@ export function AboutPage() {
                 </div>
               </div>
             </div>
-          )}
-          <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
-            <div className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              Ouverts collab.
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-white/20" />
-              Indisponibles
+            <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                Ouverts collab.
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-white/20" />
+                Indisponibles
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Experience level distribution */}
-        <div className="glass-panel rounded-2xl border border-white/10 p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <Briefcase className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Expérience
-            </span>
-          </div>
-          {isLoading ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-6 w-full" />
-              ))}
+          {/* Experience level distribution */}
+          <div className="glass-panel rounded-2xl border border-white/10 p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Expérience
+              </span>
             </div>
-          ) : (
             <div className="space-y-4">
               {data.experience.map((exp, i) => (
                 <div key={exp.label}>
@@ -831,24 +817,16 @@ export function AboutPage() {
                 </div>
               ))}
             </div>
-          )}
-        </div>
-
-        {/* Role distribution by specialty */}
-        <div className="glass-panel rounded-2xl border border-white/10 p-6 md:col-span-2 lg:col-span-1">
-          <div className="mb-4 flex items-center gap-2">
-            <Code2 className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Par spécialité
-            </span>
           </div>
-          {isLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-5 w-full" />
-              ))}
+
+          {/* Role distribution by specialty */}
+          <div className="glass-panel rounded-2xl border border-white/10 p-6 md:col-span-2 lg:col-span-1">
+            <div className="mb-4 flex items-center gap-2">
+              <Code2 className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Par spécialité
+              </span>
             </div>
-          ) : (
             <div className="space-y-3">
               {data.roles.map((r, i) => (
                 <div key={r.label}>
@@ -878,150 +856,160 @@ export function AboutPage() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Technologies phares — clickable chips */}
+          {data.techs.length > 0 && (
+            <div className="glass-panel col-span-full rounded-2xl border border-white/10 p-6">
+              <div className="mb-5 flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
+                <h2 className="text-sm font-semibold">Technologies Phares</h2>
+                <span className="ml-auto text-[11px] text-muted-foreground">
+                  % de profils utilisant chaque technologie
+                </span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {data.techs.map((tech, i) => (
+                  <Link
+                    key={tech.label}
+                    to={`/contributeurs?tech=${encodeURIComponent(tech.label)}`}
+                    className="group block rounded-lg p-1.5 transition-colors hover:bg-white/5"
+                  >
+                    <div className="mb-1.5 flex items-center justify-between text-xs">
+                      <span className="font-medium text-foreground transition-colors group-hover:text-primary">
+                        {tech.label}
+                      </span>
+                      <span className="font-semibold text-primary">
+                        {tech.pct}%
+                      </span>
+                    </div>
+                    <div
+                      className="h-2 overflow-hidden rounded-full bg-white/8"
+                      role="progressbar"
+                      aria-valuenow={tech.pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`${tech.label}: ${tech.pct}%`}
+                    >
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-primary/60 to-primary transition-all duration-700"
+                        style={{
+                          width: animReady ? `${tech.pct}%` : "0%",
+                          transitionDelay: `${i * 80}ms`,
+                        }}
+                      />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
           )}
-        </div>
 
-        {/* Technologies phares — clickable chips */}
-        <div className="glass-panel col-span-full rounded-2xl border border-white/10 p-6">
-          <div className="mb-5 flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
-            <h2 className="text-sm font-semibold">Technologies Phares</h2>
-            <span className="ml-auto text-[11px] text-muted-foreground">
-              % de profils utilisant chaque technologie
-            </span>
-          </div>
-          {isLoading ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Skeleton key={i} className="h-8 w-full" />
-              ))}
-            </div>
-          ) : data.techs.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {data.techs.map((tech, i) => (
-                <Link
-                  key={tech.label}
-                  to={`/contributeurs?tech=${encodeURIComponent(tech.label)}`}
-                  className="group block rounded-lg p-1.5 transition-colors hover:bg-white/5"
-                >
-                  <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="font-medium text-foreground transition-colors group-hover:text-primary">
-                      {tech.label}
-                    </span>
-                    <span className="font-semibold text-primary">
-                      {tech.pct}%
-                    </span>
-                  </div>
-                  <div
-                    className="h-2 overflow-hidden rounded-full bg-white/8"
-                    role="progressbar"
-                    aria-valuenow={tech.pct}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`${tech.label}: ${tech.pct}%`}
+          {/* City distribution — clickable rows */}
+          {data.cities.length > 0 && (
+            <div className="glass-panel col-span-full rounded-2xl border border-white/10 p-6 md:col-span-2">
+              <div className="mb-5 flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                <h2 className="text-sm font-semibold">Répartition par Ville</h2>
+              </div>
+              <div className="space-y-3">
+                {data.cities.map((city, i) => (
+                  <Link
+                    key={city.name}
+                    to={
+                      city.name !== "Autres"
+                        ? `/contributeurs?city=${encodeURIComponent(city.name)}`
+                        : "/contributeurs"
+                    }
+                    className="group flex items-center gap-4 rounded-lg p-1 transition-colors hover:bg-white/5"
                   >
+                    <span className="w-28 shrink-0 text-sm text-foreground transition-colors group-hover:text-primary">
+                      {city.name}
+                    </span>
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-primary/60 to-primary transition-all duration-700"
-                      style={{
-                        width: animReady ? `${tech.pct}%` : "0%",
-                        transitionDelay: `${i * 80}ms`,
-                      }}
-                    />
-                  </div>
-                </Link>
-              ))}
+                      className="h-2 flex-1 overflow-hidden rounded-full bg-white/8"
+                      role="progressbar"
+                      aria-valuenow={city.pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={city.name}
+                    >
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-primary/50 to-primary transition-all duration-700"
+                        style={{
+                          width: animReady ? `${city.pct}%` : "0%",
+                          transitionDelay: `${i * 100}ms`,
+                        }}
+                      />
+                    </div>
+                    <span className="w-8 shrink-0 text-right text-xs font-semibold text-muted-foreground">
+                      {city.pct}%
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
-          ) : null}
-        </div>
+          )}
 
-        {/* City distribution — clickable rows */}
-        <div className="glass-panel col-span-full rounded-2xl border border-white/10 p-6 md:col-span-2">
-          <div className="mb-5 flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-            <h2 className="text-sm font-semibold">Répartition par Ville</h2>
-          </div>
-          {isLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="h-6 w-full" />
-              ))}
+          {/* Mission card */}
+          <div className="glass-panel rounded-2xl border border-white/10 p-6">
+            <h2 className="mb-3 text-sm font-semibold text-foreground">
+              Notre Mission
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Cartographier, connecter et valoriser les talents tech du
+              Congo-Brazzaville. Nous construisons l'annuaire de référence de
+              l'écosystème numérique congolais.
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-center">
+                <p className="text-xl font-bold text-primary">{data.total}+</p>
+                <p className="text-xs text-muted-foreground">Talents</p>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-center">
+                <p className="text-xl font-bold text-primary">
+                  {data.totalCities}+
+                </p>
+                <p className="text-xs text-muted-foreground">Villes</p>
+              </div>
             </div>
-          ) : data.cities.length > 0 ? (
-            <div className="space-y-3">
-              {data.cities.map((city, i) => (
-                <Link
-                  key={city.name}
-                  to={
-                    city.name !== "Autres"
-                      ? `/contributeurs?city=${encodeURIComponent(city.name)}`
-                      : "/contributeurs"
-                  }
-                  className="group flex items-center gap-4 rounded-lg p-1 transition-colors hover:bg-white/5"
+            <div className="mt-4">
+              <Link to="/contributeurs">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full gap-2 border border-white/10 bg-white/5 text-xs hover:bg-white/8"
                 >
-                  <span className="w-28 shrink-0 text-sm text-foreground transition-colors group-hover:text-primary">
-                    {city.name}
-                  </span>
-                  <div
-                    className="h-2 flex-1 overflow-hidden rounded-full bg-white/8"
-                    role="progressbar"
-                    aria-valuenow={city.pct}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={city.name}
-                  >
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-primary/50 to-primary transition-all duration-700"
-                      style={{
-                        width: animReady ? `${city.pct}%` : "0%",
-                        transitionDelay: `${i * 100}ms`,
-                      }}
-                    />
-                  </div>
-                  <span className="w-8 shrink-0 text-right text-xs font-semibold text-muted-foreground">
-                    {city.pct}%
-                  </span>
-                </Link>
-              ))}
-            </div>
-          ) : null}
-        </div>
-
-        {/* Mission card */}
-        <div className="glass-panel rounded-2xl border border-white/10 p-6">
-          <h2 className="mb-3 text-sm font-semibold text-foreground">
-            Notre Mission
-          </h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Cartographier, connecter et valoriser les talents tech du
-            Congo-Brazzaville. Nous construisons l'annuaire de référence de
-            l'écosystème numérique congolais.
-          </p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-center">
-              <p className="text-xl font-bold text-primary">{data.total}+</p>
-              <p className="text-xs text-muted-foreground">Talents</p>
-            </div>
-            <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-center">
-              <p className="text-xl font-bold text-primary">
-                {data.totalCities}+
-              </p>
-              <p className="text-xs text-muted-foreground">Villes</p>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  Voir les contributeurs
+                </Button>
+              </Link>
             </div>
           </div>
-          <div className="mt-4">
-            <Link to="/contributeurs">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full gap-2 border border-white/10 bg-white/5 text-xs hover:bg-white/8"
-              >
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                Voir les contributeurs
-              </Button>
-            </Link>
-          </div>
         </div>
-      </div>
+      ) : (
+        <section className="glass-panel mb-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/10 p-6 md:flex-row md:items-center md:p-8">
+          <div className="max-w-2xl">
+            <h2 className="mb-2 text-lg font-bold text-foreground">
+              Notre Mission
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Cartographier, connecter et valoriser les talents tech du
+              Congo-Brazzaville. Nous construisons l'annuaire de référence de
+              l'écosystème numérique congolais, accessible à tous.
+            </p>
+          </div>
+          <Link to="/contributeurs" className="shrink-0">
+            <Button
+              variant="ghost"
+              className="gap-2 border border-white/10 bg-white/5 hover:bg-white/8"
+            >
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Voir les contributeurs
+            </Button>
+          </Link>
+        </section>
+      )}
 
       {/* ── Histoire / Timeline ────────────────────────────────────────── */}
       <section className="mb-12">
@@ -1064,83 +1052,85 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* ── Spotlight membres ─────────────────────────────────────────── */}
-      <section className="mb-12">
-        <div className="mb-8 flex items-end justify-between">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-              La Communauté
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Quelques-uns des talents qui font vivre l'écosystème
-            </p>
-          </div>
-          <Link to="/contributeurs" className="hidden sm:block">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-2 border border-white/10 bg-white/5 hover:bg-white/8"
-            >
-              <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              Tous les contributeurs
-            </Button>
-          </Link>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {spotlight.map((profile) => {
-            const githubUsername = profile.github_url
-              ? profile.github_url
-                  .replace("https://github.com/", "")
-                  .replace(/\/$/, "")
-              : null;
-            return (
-              <Link
-                key={profile.id}
-                to={`/contributeurs/${profile.username}`}
-                className="group"
+      {/* ── Spotlight membres (uniquement si profils réels chargés) ───── */}
+      {spotlight.length > 0 && (
+        <section className="mb-12">
+          <div className="mb-8 flex items-end justify-between">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                La Communauté
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Quelques-uns des talents qui font vivre l'écosystème
+              </p>
+            </div>
+            <Link to="/contributeurs" className="hidden sm:block">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="gap-2 border border-white/10 bg-white/5 hover:bg-white/8"
               >
-                <div className="glass-panel h-full rounded-xl border border-white/10 p-5 transition-all group-hover:border-primary/30 group-hover:bg-primary/5">
-                  <div className="mb-3 flex items-center gap-3">
-                    <img
-                      src={profile.avatar_url}
-                      alt={profile.full_name}
-                      className="h-10 w-10 rounded-full border border-white/10"
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
-                        {profile.full_name}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {githubUsername
-                          ? `@${githubUsername}`
-                          : `@${profile.username}`}
-                      </p>
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                Tous les contributeurs
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {spotlight.map((profile) => {
+              const githubUsername = profile.github_url
+                ? profile.github_url
+                    .replace("https://github.com/", "")
+                    .replace(/\/$/, "")
+                : null;
+              return (
+                <Link
+                  key={profile.id}
+                  to={`/contributeurs/${profile.username}`}
+                  className="group"
+                >
+                  <div className="glass-panel h-full rounded-xl border border-white/10 p-5 transition-all group-hover:border-primary/30 group-hover:bg-primary/5">
+                    <div className="mb-3 flex items-center gap-3">
+                      <img
+                        src={profile.avatar_url}
+                        alt={profile.full_name}
+                        className="h-10 w-10 rounded-full border border-white/10"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+                          {profile.full_name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {githubUsername
+                            ? `@${githubUsername}`
+                            : `@${profile.username}`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
+                      <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      {profile.city}
+                      <span className="ml-auto rounded-full border border-white/10 bg-white/5 px-2 py-0.5 capitalize">
+                        {ROLE_LABELS[profile.role_type] ?? profile.role_type}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {profile.tech_stack.slice(0, 3).map((t) => (
+                        <span
+                          key={t}
+                          className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary"
+                        >
+                          {t}
+                        </span>
+                      ))}
                     </div>
                   </div>
-                  <div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
-                    <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    {profile.city}
-                    <span className="ml-auto rounded-full border border-white/10 bg-white/5 px-2 py-0.5 capitalize">
-                      {ROLE_LABELS[profile.role_type] ?? profile.role_type}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {profile.tech_stack.slice(0, 3).map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ── Roadmap publique ──────────────────────────────────────────── */}
       <section className="mb-12">
@@ -1149,7 +1139,7 @@ export function AboutPage() {
             Feuille de Route
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Ce qu'on a livré, ce sur quoi on travaille, ce qui arrive
+            Ce qui est disponible, ce qui est en cours et ce qui arrive
           </p>
         </div>
 
@@ -1243,8 +1233,8 @@ export function AboutPage() {
               </div>
               <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
                 Trouvez les talents ou projets qui correspondent exactement à
-                votre profil. Notre algorithme analyse stack, expérience et
-                disponibilité.
+                votre profil. L'outil tient compte de vos compétences, de votre
+                expérience et de votre disponibilité.
               </p>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-all group-hover:gap-2.5">
                 Essayer le matching{" "}
@@ -1286,7 +1276,7 @@ export function AboutPage() {
             Contribuer au Projet
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            BisoMapTech est un projet communautaire. Il y a une place pour toi.
+            BisoMapTech est un projet communautaire. Il y a une place pour vous.
           </p>
         </div>
 
@@ -1296,11 +1286,11 @@ export function AboutPage() {
               <UserPlus className="h-6 w-6 text-primary" aria-hidden="true" />
             </div>
             <h3 className="mb-2 text-sm font-bold text-foreground">
-              Créer ton Profil
+              Créer votre profil
             </h3>
             <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-              Rejoins la carte en 5 minutes. Ton profil te rend visible auprès
-              des recruteurs et collaborateurs de l'écosystème.
+              Rejoignez la carte en 5 minutes. Votre profil vous rend visible
+              auprès des recruteurs et collaborateurs de l'écosystème.
             </p>
             <Link to="/profil/edit">
               <Button
@@ -1321,11 +1311,11 @@ export function AboutPage() {
               Contribuer au Code
             </h3>
             <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-              Le projet est open-source. Signale un bug, propose une feature ou
-              soumets une PR directement sur GitHub.
+              Le projet est ouvert à tous. Signalez un problème, proposez une
+              idée ou contribuez directement sur GitHub.
             </p>
             <a
-              href="https://github.com/kaleldamba/bisomaptech"
+              href="https://github.com/KxlSys/BisoMapTech"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -1348,8 +1338,8 @@ export function AboutPage() {
               Devenir Ambassadeur
             </h3>
             <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-              Partage BisoMapTech dans ton réseau, organise des sessions de
-              découverte, aide la communauté à grandir.
+              Partagez BisoMapTech dans votre réseau, organisez des sessions de
+              découverte et aidez la communauté à grandir.
             </p>
             <a
               href="https://github.com/KxlSys/BisoMapTech/discussions"
@@ -1439,21 +1429,37 @@ export function AboutPage() {
               github.com/KxlSys/BisoMapTech
               <ExternalLink className="ml-auto h-3.5 w-3.5" aria-hidden="true" />
             </a>
+            <a
+              href="https://github.com/KxlSys/BisoMapTech/discussions"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+            >
+              <MessageSquare
+                className="h-4 w-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              Poser une question — Discussions communautaires
+              <ExternalLink className="ml-auto h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
         </div>
 
-        <div className="glass-panel rounded-2xl border border-white/10 p-6">
+        <div
+          id="transparence"
+          className="glass-panel scroll-mt-20 rounded-2xl border border-white/10 p-6"
+        >
           <div className="mb-4 flex items-center gap-2">
             <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
             <h2 className="text-sm font-semibold">Transparence</h2>
           </div>
           <ul className="space-y-2">
             {[
-              "Aucune monétisation des données personnelles",
-              "Données hébergées en Europe (Supabase / Frankfurt)",
+              "Aucune vente ni monétisation de vos données personnelles",
+              "Données hébergées en Europe",
               "Profil supprimable à tout moment",
-              "Messagerie chiffrée de bout en bout (E2EE)",
-              "Code source ouvert sur GitHub",
+              "Messagerie privée chiffrée de bout en bout",
+              "Code source ouvert et vérifiable sur GitHub",
             ].map((item) => (
               <li
                 key={item}
@@ -1478,18 +1484,18 @@ export function AboutPage() {
             <Rocket className="h-7 w-7 text-primary" aria-hidden="true" />
           </div>
           <h2 className="mb-2 text-xl font-bold text-foreground md:text-2xl">
-            Rejoins l'Écosystème Tech Congolais
+            Rejoignez l'Écosystème Tech Congolais
           </h2>
           <p className="mx-auto mb-6 max-w-md text-sm text-muted-foreground">
-            Que tu sois développeur, designer, data scientist ou porteur de
-            projet — ta place est ici. BisoMapTech grandit avec chaque nouveau
-            profil.
+            Que vous soyez développeur, designer, spécialiste data ou porteur de
+            projet — votre place est ici. BisoMapTech grandit avec chaque
+            nouveau profil.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link to="/profil/edit">
               <Button className="gap-2 bg-primary font-bold text-primary-foreground shadow-[0_4px_16px_rgba(78,222,163,0.25)] hover:bg-primary/90">
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
-                Créer mon profil
+                Créer votre profil
               </Button>
             </Link>
             <Link to="/contributeurs">
@@ -1504,7 +1510,7 @@ export function AboutPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

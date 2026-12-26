@@ -21,7 +21,7 @@ const NAV_LINKS = [
 ];
 
 // Pages where the bottom nav should not appear (standalone flows)
-const HIDE_BOTTOM_NAV = ["/login", "/onboarding", "/auth/callback"];
+const HIDE_BOTTOM_NAV = ["/onboarding", "/auth/callback"];
 
 // Maps sub-routes to their parent nav tab so the right tab stays highlighted
 function contextualActiveHref(pathname: string): string | null {
@@ -57,13 +57,14 @@ export function Navbar() {
           </Link>
 
           {/* Nav links */}
-          <nav className="ml-8 flex items-center gap-1">
+          <nav className="ml-8 flex items-center gap-1" aria-label="Navigation principale">
             {NAV_LINKS.map((link) => {
               const isActive =
+                activeOverride === link.href ||
                 location.pathname === link.href ||
                 (link.href !== "/" && location.pathname.startsWith(`${link.href}/`));
               return (
-                <Link key={link.href} to={link.href}>
+                <Link key={link.href} to={link.href} aria-current={isActive ? "page" : undefined}>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -183,7 +184,7 @@ export function Navbar() {
         </Link>
 
         <div className="flex items-center gap-1">
-          {user ? (
+          {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="h-11 w-11 p-0 hover:bg-white/5" aria-label="Menu utilisateur">
@@ -217,21 +218,17 @@ export function Navbar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <Link to="/login">
-              <Button size="sm" className="h-11 gap-2 bg-primary text-primary-foreground text-sm hover:bg-primary/90 font-semibold shadow-[0_2px_10px_oklch(0.82_0.16_155/25%)]">
-                <LogIn className="h-3.5 w-3.5" />
-                Connexion
-              </Button>
-            </Link>
           )}
         </div>
       </header>
 
       {/* Mobile bottom navigation */}
       {showBottomNav && (
-        <nav className="fixed bottom-0 left-0 right-0 z-[600] flex h-16 items-stretch border-t border-white/10 md:hidden pb-[env(safe-area-inset-bottom)]"
-          style={{ background: "oklch(0.10 0.025 240 / 95%)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}>
+        <nav
+          aria-label="Navigation mobile"
+          className="fixed bottom-0 left-0 right-0 z-[600] flex h-16 items-stretch border-t border-white/10 md:hidden pb-[env(safe-area-inset-bottom)]"
+          style={{ background: "oklch(0.10 0.025 240 / 95%)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+        >
           {NAV_LINKS.map((link) => {
             const isActive =
               activeOverride === link.href ||
@@ -241,8 +238,9 @@ export function Navbar() {
               <Link
                 key={link.href}
                 to={link.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 transition-colors",
+                  "relative flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 transition-colors",
                   isActive ? "text-primary" : "text-muted-foreground"
                 )}
               >
@@ -277,10 +275,17 @@ export function Navbar() {
           {!user && (
             <Link
               to="/login"
-              className="flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 text-muted-foreground transition-colors"
+              aria-current={location.pathname === "/login" ? "page" : undefined}
+              className={cn(
+                "relative flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 transition-colors",
+                location.pathname === "/login" ? "text-primary" : "text-muted-foreground"
+              )}
             >
-              <LogIn className="h-5 w-5" />
+              <LogIn className={cn("h-5 w-5", location.pathname === "/login" && "drop-shadow-[0_0_6px_oklch(0.82_0.16_155)]")} />
               <span className="text-[10px] font-medium">Connexion</span>
+              {location.pathname === "/login" && (
+                <span className="absolute bottom-0 h-0.5 w-8 rounded-full bg-primary" />
+              )}
             </Link>
           )}
         </nav>
