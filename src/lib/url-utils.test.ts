@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isSafeUrl, sanitizeUrl } from "./url-utils";
+import { getSafeReturnPath, isSafeUrl, sanitizeUrl } from "./url-utils";
 
 describe("url-utils", () => {
   describe("isSafeUrl", () => {
@@ -77,6 +77,22 @@ describe("url-utils", () => {
         "blob:https://bisomaptech.vercel.app/test-uuid"
       );
       expect(sanitizeUrl("https://example.com/test.pdf", "#")).toBe("https://example.com/test.pdf");
+    });
+  });
+
+  describe("getSafeReturnPath", () => {
+    it("accepts internal app routes", () => {
+      expect(getSafeReturnPath("/profil/edit")).toBe("/profil/edit");
+      expect(getSafeReturnPath("/matching?vue=projets")).toBe("/matching?vue=projets");
+    });
+
+    it("rejects external, protocol-relative, backslash and control-char redirects", () => {
+      expect(getSafeReturnPath("https://evil.example")).toBeNull();
+      expect(getSafeReturnPath("//evil.example")).toBeNull();
+      expect(getSafeReturnPath("/\\evil.example")).toBeNull();
+      expect(getSafeReturnPath("/\t/evil.example")).toBeNull();
+      expect(getSafeReturnPath("")).toBeNull();
+      expect(getSafeReturnPath(null)).toBeNull();
     });
   });
 });

@@ -542,7 +542,7 @@ export function publicKeysMatch(aJWK: string, bJWK: string): boolean {
  * Exporte la clé privée locale sous forme d'une chaîne portable unique
  * "sel:iv:chiffré", protégée par la phrase secrète (PBKDF2 + AES-GCM).
  * À transférer manuellement vers un autre navigateur/appareil
- * (copier-coller, QR code, etc.) — c'est le mécanisme de récupération le plus
+ * (copier-coller, QR code, etc.) : c'est le mécanisme de récupération le plus
  * robuste car il ne dépend d'aucune sauvegarde serveur préalable.
  */
 export async function exportPortableKey(passphrase: string): Promise<string> {

@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ListFilter as Filter, X, ChevronRight, ChevronDown, ChevronUp, Plus, Minus, Locate, MapPin, Loader2, List, Map, Check, Search } from "lucide-react";
+import { ListFilter as Filter, X, ChevronRight, Plus, Minus, Locate, MapPin, Loader2, List, Map, Users, Check } from "lucide-react";
 import type L from "leaflet";
 import type { Profile } from "@/types";
 import { CongoMap } from "@/components/map/congo-map";
@@ -18,7 +18,7 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 
 export function MapPage() {
   usePageMeta({
-    title: "Carte des talents tech — BisoMapTech",
+    title: "Carte des talents tech | BisoMapTech",
     description:
       "Explorez la carte interactive des développeurs, sysadmins, data et designers de la République du Congo.",
   });
@@ -123,19 +123,36 @@ export function MapPage() {
         )}
         style={{ background: "oklch(0.13 0.022 235 / 85%)", backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}
       >
-        {/* Sidebar header + recherche toujours visible */}
-        <div className="flex-shrink-0 border-b border-white/8 px-5 py-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-primary">Talents</h2>
-                {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary/50" />}
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Cherchez un profil ou filtrez par métier et ville
-              </p>
+        {/* Sidebar header */}
+        <div className="flex-shrink-0 border-b border-white/8 px-6 py-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-bold text-primary">Talents</h2>
+              {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary/50" />}
+            </div>
+            <div
+              className="inline-flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5"
+              role="group"
+              aria-label="Choisir la vue des talents"
+            >
+              <span
+                aria-current="page"
+                className="inline-flex items-center gap-1 rounded-md bg-primary/15 px-2.5 py-1 text-[11px] font-semibold text-primary border border-primary/30"
+              >
+                <Map className="h-3 w-3" aria-hidden="true" />
+                Carte
+              </span>
+              <Link
+                to="/contributeurs"
+                className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Users className="h-3 w-3" aria-hidden="true" />
+                Annuaire
+              </Link>
             </div>
           </div>
+          <p className="text-xs text-muted-foreground mt-1">Affiner la recherche sur la carte</p>
+        </div>
 
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -200,21 +217,13 @@ export function MapPage() {
 
         {/* Talents list */}
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex items-center justify-between border-b border-white/8 px-5 py-3">
-            <h3 className="text-sm font-semibold text-foreground">
-              {isLoading && visibleProfiles.length === 0 ? (
-                "Chargement…"
-              ) : error ? (
-                <span className="text-amber-400">Service indisponible</span>
-              ) : (
-                <>
-                  {visibleProfiles.length} talent{visibleProfiles.length !== 1 ? "s" : ""}
-                  {isAreaFiltered && (
-                    <span className="ml-1 font-normal text-muted-foreground">
-                      sur {listProfiles.length}
-                    </span>
-                  )}
-                </>
+          <div className="flex items-center justify-between border-b border-white/8 px-6 py-3">
+            <h3 className="text-sm font-semibold text-foreground tabular-nums">
+              {visibleProfiles.length} talent{visibleProfiles.length !== 1 ? "s" : ""}
+              {isAreaFiltered && (
+                <span className="ml-1 font-normal text-muted-foreground">
+                  sur {listProfiles.length}
+                </span>
               )}
             </h3>
             <Link to="/contributeurs" className="text-xs font-medium text-primary hover:underline underline-offset-2">
@@ -247,7 +256,7 @@ export function MapPage() {
                       ? "Aucun talent dans cette zone"
                       : "Aucun résultat"}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground/60">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {error
                       ? "Impossible de joindre le serveur de données. Réessayez dans un instant."
                       : searchInArea && listProfiles.length > 0
@@ -293,7 +302,7 @@ export function MapPage() {
         {/* Apply filters CTA */}
         <div className="flex-shrink-0 border-t border-white/8 p-4 md:hidden">
           <Button
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_4px_16px_oklch(0.82_0.16_155/25%)] active:scale-95"
+            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
             size="default"
             onClick={() => setMobileView("map")}
           >
@@ -309,38 +318,17 @@ export function MapPage() {
           mobileView === "map" ? "flex flex-col" : "hidden md:flex md:flex-col"
         )}
       >
-        {/* Floating map header — z-index > Leaflet's 400 */}
+        {/* Floating map header (z-index > Leaflet's 400) */}
         <div className="absolute left-4 top-4 z-[1000] pointer-events-auto">
-          <div className="glass-panel rounded-2xl border border-white/15 px-5 py-4 shadow-2xl hover:border-white/20 transition-colors">
+          <div className="glass-panel rounded-xl border border-white/15 px-5 py-4 hover:border-white/20 transition-colors">
             <h1 className="text-xl font-bold text-foreground leading-tight md:text-2xl">
               Carte de la communauté tech
             </h1>
             <div className="mt-1 flex items-center gap-2">
-              {isLoading && profiles.length === 0 ? (
-                <>
-                  <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
-                  <p className="text-sm font-medium text-muted-foreground">
-                    Chargement des profils…
-                  </p>
-                </>
-              ) : error ? (
-                <>
-                  <span className="inline-flex h-2 w-2 rounded-full bg-amber-400" />
-                  <p className="text-sm font-semibold text-amber-400">
-                    Données momentanément indisponibles
-                  </p>
-                </>
-              ) : (
-                <>
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                  </span>
-                  <p className="text-sm font-semibold text-primary">
-                    {profiles.length} contributeur{profiles.length !== 1 ? "s" : ""} au Congo
-                  </p>
-                </>
-              )}
+              <span className="inline-flex h-2 w-2 rounded-full bg-primary" />
+              <p className="text-sm font-semibold text-primary tabular-nums">
+                {profiles.length} contributeur{profiles.length !== 1 ? "s" : ""} au Congo
+              </p>
             </div>
           </div>
         </div>
@@ -349,39 +337,49 @@ export function MapPage() {
         <div className="absolute right-4 top-4 z-[1000] hidden flex-col gap-2 lg:flex">
           <button
             onClick={() => leafletMapRef.current?.zoomIn()}
-            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground shadow-lg transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
+            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
             aria-label="Zoom avant"
           >
             <Plus className="h-4 w-4" />
           </button>
           <button
             onClick={() => leafletMapRef.current?.zoomOut()}
-            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground shadow-lg transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
+            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
             aria-label="Zoom arrière"
           >
             <Minus className="h-4 w-4" />
           </button>
           <button
             onClick={() => leafletMapRef.current?.setView([-2.8, 15.2], 6)}
-            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground shadow-lg transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
+            className="glass-panel flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-foreground transition-all hover:border-primary/40 hover:text-primary hover:scale-105 active:scale-95"
             aria-label="Recentrer"
           >
             <Locate className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Join CTA (bottom-left, Desktop only — mobile already has Connexion in bottom bar) */}
+        {/* Map legend (desktop bottom-right, clears mobile controls and Leaflet attribution) */}
+        <div className="hidden lg:block absolute bottom-8 right-4 z-[1000] pointer-events-auto">
+          <div className="glass-panel flex items-center gap-5 rounded-xl border border-white/12 px-5 py-3 text-xs hover:border-white/20 transition-colors">
+            <LegendDot color="bg-primary" label="Développeurs" />
+            <LegendDot color="bg-tertiary" label="Infrastructure" />
+            <LegendDot color="bg-map-accent" label="Espaces Tech" />
+          </div>
+        </div>
+
+        {/* Join CTA (bottom-left, raised on mobile to clear the list toggle), only shown when not logged in */}
         {!user && (
-          <div className="absolute bottom-4 left-4 z-[1000] hidden pointer-events-auto md:block">
-            <Link to="/login">
-              <Button
-                size="sm"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold shadow-[0_4px_16px_oklch(0.82_0.16_155/30%)]"
-              >
+          <div className="absolute bottom-20 left-4 z-[1000] pointer-events-auto md:bottom-4">
+            <Button
+              asChild
+              size="sm"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 font-semibold"
+            >
+              <Link to="/login">
                 <MapPin className="h-3.5 w-3.5" />
                 Rejoindre la communauté
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         )}
 
@@ -390,7 +388,7 @@ export function MapPage() {
           <Button
             size="sm"
             onClick={() => setMobileFiltersOpen(true)}
-            className="h-11 w-11 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 hover:bg-primary/90 p-0"
+            className="h-12 w-12 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 p-0"
             aria-label="Ouvrir les filtres"
           >
             <Filter className="h-5 w-5" />
@@ -405,7 +403,7 @@ export function MapPage() {
             aria-checked={searchInArea}
             onClick={() => setSearchInArea((active) => !active)}
             className={cn(
-              "glass-panel flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold shadow-lg transition-all active:scale-95",
+              "glass-panel flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95",
               searchInArea
                 ? "border-primary/50 bg-primary/15 text-primary"
                 : "border-white/15 text-foreground hover:border-primary/40 hover:text-primary"
@@ -425,7 +423,7 @@ export function MapPage() {
           </button>
         </div>
 
-        {/* Map component — full fill */}
+        {/* Map component (full fill) */}
         <div className="h-full w-full">
           <CongoMap
             profiles={profiles}
@@ -440,7 +438,7 @@ export function MapPage() {
         <div className="absolute bottom-4 left-4 z-[1000] md:hidden">
           <Button
             onClick={() => setMobileView(mobileView === "map" ? "list" : "map")}
-            className="glass-panel flex h-11 items-center gap-2 rounded-full border border-white/20 bg-black/80 px-5 text-xs font-bold text-foreground shadow-2xl backdrop-blur-xl hover:border-primary/40 hover:text-primary active:scale-95 transition-all"
+            className="glass-panel flex h-11 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-5 text-xs font-bold text-foreground backdrop-blur-xl hover:border-primary/40 hover:text-primary active:scale-95 transition-all"
           >
             {mobileView === "map" ? (
               <>
@@ -459,12 +457,7 @@ export function MapPage() {
 
       {/* ─────────────────── MOBILE FILTER SHEET (z-[1200] > map overlays z-[1000]) ─────────────────── */}
       {mobileFiltersOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Filtres des talents"
-          className="fixed inset-0 z-[1200] flex flex-col md:hidden"
-        >
+        <div className="fixed inset-0 z-[1100] flex flex-col md:hidden">
           {/* Backdrop */}
           <div className="flex-1 bg-black/60 backdrop-blur-sm" onClick={() => setMobileFiltersOpen(false)} />
           {/* Bottom sheet */}
@@ -510,6 +503,15 @@ export function MapPage() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function LegendDot({ color, label }: { color: string; label: string }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className={`h-2.5 w-2.5 rounded-full ${color}`} />
+      <span className="text-muted-foreground">{label}</span>
     </div>
   );
 }

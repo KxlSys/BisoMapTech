@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   MapPin, Phone, Globe, ArrowLeft, BadgeCheck, Clock,
-  MessageCircle, Share2, ExternalLink, AlertCircle,
+  Share2, ExternalLink, AlertCircle,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -57,7 +58,7 @@ export function PlaceDetailPage() {
   usePageMeta(
     place
       ? {
-          title: `${place.name} — ${place.city} | BisoMapTech`,
+          title: `${place.name}, ${place.city} | BisoMapTech`,
           description:
             place.description?.trim() ||
             `${place.category} à ${place.city}, sur la carte de la communauté tech congolaise.`,
@@ -225,7 +226,7 @@ export function PlaceDetailPage() {
             <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-tertiary" />
               <div>
-                <p className="text-sm font-medium text-foreground">{place.city || "—"}</p>
+                <p className="text-sm font-medium text-foreground">{place.city || "-"}</p>
                 {place.address && <p className="text-xs text-muted-foreground mt-0.5">{place.address}</p>}
               </div>
             </div>
@@ -242,7 +243,7 @@ export function PlaceDetailPage() {
 
           {whatsappNumber && (
             <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
-              <MessageCircle className="h-4 w-4 shrink-0 text-green-500" />
+              <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
               <a
                 className="text-sm font-medium text-foreground hover:underline"
                 href={`https://wa.me/${whatsappNumber}`}

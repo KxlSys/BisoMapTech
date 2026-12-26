@@ -134,7 +134,7 @@ Deno.serve(async (req: Request) => {
         <meta charset="utf-8">
         <style>
           body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
             background-color: #0b0f19;
             color: #f3f4f6;
             margin: 0;
@@ -172,15 +172,14 @@ Deno.serve(async (req: Request) => {
           }
           .message-box {
             background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 12px;
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            border-radius: 10px;
             padding: 20px;
             margin: 25px 0;
             font-style: italic;
             color: #e5e7eb;
             font-size: 15px;
             line-height: 24px;
-            border-left: 4px solid #10b981;
           }
           .btn-container {
             text-align: center;

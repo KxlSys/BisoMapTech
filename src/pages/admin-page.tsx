@@ -270,7 +270,7 @@ export function AdminPage() {
             <h1 className="text-xl font-bold tracking-tight">Centre de Commande</h1>
           </div>
           <p className="text-xs text-muted-foreground">
-            Métriques en temps réel — Administration BisoMapTech
+            Métriques en temps réel | Administration BisoMapTech
           </p>
         </div>
         <Button
@@ -613,7 +613,7 @@ export function AdminPage() {
                         {p.name}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{p.city || "—"}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{p.city || "-"}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">{p.category}</TableCell>
                     <TableCell className="pr-5 text-right">
                       <div className="flex justify-end gap-1">
@@ -704,7 +704,7 @@ export function AdminPage() {
                       {new Date(r.created_at).toLocaleDateString("fr-FR")}
                     </TableCell>
                     <TableCell className="text-sm font-medium">
-                      {r.reporter?.full_name ?? "—"}
+                      {r.reporter?.full_name ?? "-"}
                     </TableCell>
                     <TableCell className="text-xs">
                       {r.reported ? (
@@ -713,13 +713,13 @@ export function AdminPage() {
                           <p className="text-[10px] text-muted-foreground">@{r.reported.username}</p>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <span className="text-muted-foreground">-</span>
                       )}
                     </TableCell>
                     <TableCell className="max-w-[320px] text-xs">
                       <p className="font-semibold text-foreground">{r.reason}</p>
                       {r.message && (
-                        <div className="mt-1.5 border-l-2 border-destructive/50 bg-white/3 pl-2 py-1 text-[11px] italic text-muted-foreground rounded-r-md max-w-xs whitespace-normal break-words">
+                        <div className="mt-1.5 rounded-md border border-destructive/25 bg-destructive/5 px-2.5 py-1 text-[11px] italic text-muted-foreground max-w-xs whitespace-normal break-words">
                           "{r.message.content}"
                         </div>
                       )}

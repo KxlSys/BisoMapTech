@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { MapPin, ExternalLink, Handshake } from "lucide-react";
+import { MapPin, Handshake } from "lucide-react";
+import { GitHubIcon } from "@/components/icons/brand-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { Profile } from "@/types";
@@ -38,6 +39,7 @@ export const ProfileCard = React.memo(function ProfileCard({ profile, matchScore
   return (
     <Link
       to={`/contributeurs/${profile.username}`}
+      className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
       onClick={(e) => onClick?.(profile, e)}
       onMouseEnter={() => onHoverChange?.(profile)}
       onMouseLeave={() => onHoverChange?.(null)}
@@ -67,20 +69,20 @@ export const ProfileCard = React.memo(function ProfileCard({ profile, matchScore
                 {profile.full_name}
               </h3>
               {matchScore !== undefined && (
-                <Badge className="shrink-0 bg-primary/20 border-primary/40 text-primary text-[10px] px-1.5 py-0">
+                <Badge className="shrink-0 bg-primary/15 border-primary/35 text-primary text-xs tabular-nums px-1.5 py-0">
                   {matchScore}%
                 </Badge>
               )}
             </div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <MapPin className="h-2.5 w-2.5 shrink-0" />
+            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <MapPin className="h-3 w-3 shrink-0" />
               <span className="truncate">{profile.city || "Congo"}</span>
               <span className="text-white/20">·</span>
               <span>{EXPERIENCE_LABELS[profile.experience_level]}</span>
               {lastSeen && !isOnline && (
                 <>
                   <span className="text-white/20">·</span>
-                  <span className="text-muted-foreground/60">{lastSeen}</span>
+                  <span className="text-muted-foreground">{lastSeen}</span>
                 </>
               )}
             </div>
@@ -99,7 +101,7 @@ export const ProfileCard = React.memo(function ProfileCard({ profile, matchScore
         <div className="mt-2.5 flex items-center gap-1.5 flex-wrap">
           <Badge
             variant="outline"
-            className="border-white/10 bg-white/5 text-[10px] text-muted-foreground px-1.5 py-0"
+            className="border-white/10 bg-white/5 text-xs text-muted-foreground px-2 py-0"
           >
             {ROLE_TYPE_LABELS[profile.role_type] || profile.role_type}
           </Badge>
@@ -107,18 +109,18 @@ export const ProfileCard = React.memo(function ProfileCard({ profile, matchScore
             <Badge
               key={tech}
               variant="outline"
-              className="border-white/10 bg-white/5 text-[10px] text-muted-foreground px-1.5 py-0"
+              className="border-white/10 bg-white/5 text-xs text-muted-foreground px-2 py-0"
             >
               {tech}
             </Badge>
           ))}
           {profile.tech_stack.length > 2 && (
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-xs tabular-nums text-muted-foreground">
               +{profile.tech_stack.length - 2}
             </span>
           )}
           {profile.github_url && (
-            <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground/40" />
+            <GitHubIcon className="ml-auto h-3.5 w-3.5 text-muted-foreground" />
           )}
         </div>
       </div>

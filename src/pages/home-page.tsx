@@ -13,56 +13,14 @@ interface LiveCounters {
 }
 
 export function HomePage() {
-  usePageMeta({
-    title: "BisoMapTech | Talents, lieux et projets tech au Congo",
-    description:
-      "L'annuaire des talents tech congolais : explorez la carte des profils, découvrez les lieux tech et trouvez des projets.",
-  });
-
-  const navigate = useNavigate();
-  const { user } = useAuthStore();
-  const { setSearchQuery } = useFilterStore();
-  const [query, setQuery] = useState("");
-  const [counters, setCounters] = useState<LiveCounters | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadCounters() {
-      try {
-        const { data, count, error } = await supabase
-          .from("profiles")
-          .select("city", { count: "exact" })
-          .limit(500);
-        const totalTalents = count ?? data?.length ?? 0;
-        if (cancelled || error || totalTalents === 0) return;
-        const cities = new Set((data ?? []).map((row) => row.city).filter(Boolean)).size;
-        setCounters({ talents: totalTalents, cities });
-      } catch {
-        // Silencieux en cas de panne serveur : on n'affiche jamais de faux zéros.
-      }
-    }
-
-    loadCounters();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  function handleSearch(e: FormEvent) {
-    e.preventDefault();
-    setSearchQuery(query.trim());
-    navigate("/talents");
-  }
-
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 pt-8 md:pb-12 md:pt-12">
-      <div className="mb-10 max-w-2xl">
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 md:pb-8">
+      <div className="mb-8 max-w-2xl">
+        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
           BisoMapTech
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-muted-foreground md:text-lg">
-          L&apos;annuaire des talents tech congolais : trouvez les bonnes personnes, les bons espaces et les bons projets.
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
+          L'annuaire des talents tech congolais : trouvez les bonnes personnes, les bons espaces et les bons projets.
         </p>
 
         {counters && (
@@ -139,63 +97,68 @@ export function HomePage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="glass-panel flex flex-col rounded-2xl border border-white/12 p-6">
-          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
-            <Users className="h-5 w-5" aria-hidden="true" />
+        <div className="glass-panel flex flex-col justify-between rounded-xl border border-white/10 p-6">
+          <div>
+            <div className="mb-3 flex items-center gap-2.5">
+              <Users className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <h2 className="text-xl font-bold">Talents</h2>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Carte interactive des développeurs, designers et profils tech en République du Congo.
+            </p>
           </div>
-          <h2 className="text-xl font-bold text-foreground">Talents</h2>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-            Carte interactive des développeurs, designers et profils tech en République du Congo.
-          </p>
-          <div className="mt-5">
-            <Link to="/talents">
-              <Button className="h-11 gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <Button asChild className="h-11 gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
+              <Link to="/talents">
                 Voir les talents
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" className="h-11 border border-white/15 bg-white/5 hover:bg-white/8 text-foreground font-semibold">
+              <Link to="/contributeurs">
+                Annuaire
+              </Link>
+            </Button>
           </div>
         </div>
 
-        <div className="glass-panel flex flex-col rounded-2xl border border-white/12 p-6">
-          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-foreground">
-            <MapPin className="h-5 w-5 text-primary" aria-hidden="true" />
+        <div className="glass-panel flex flex-col justify-between rounded-xl border border-white/10 p-6">
+          <div>
+            <div className="mb-3 flex items-center gap-2.5">
+              <MapPin className="h-5 w-5 shrink-0 text-tertiary" aria-hidden="true" />
+              <h2 className="text-xl font-bold">Lieux</h2>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Hubs tech, coworkings, incubateurs et espaces utiles à la communauté.
+            </p>
           </div>
-          <h2 className="text-xl font-bold text-foreground">Lieux</h2>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-            Hubs tech, coworkings, incubateurs et lieux de formation de la communauté.
-          </p>
           <div className="mt-5">
-            <Link to="/lieux">
-              <Button
-                variant="outline"
-                className="h-11 gap-2 border-white/25 bg-white/10 font-semibold text-foreground hover:border-primary/40 hover:bg-white/15"
-              >
+            <Button asChild className="h-11 gap-2 border border-white/15 bg-white/5 hover:bg-white/8 text-foreground font-semibold">
+              <Link to="/lieux">
                 Voir les lieux
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </div>
 
-        <div className="glass-panel flex flex-col rounded-2xl border border-white/12 p-6">
-          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-foreground">
-            <Handshake className="h-5 w-5 text-violet-400" aria-hidden="true" />
+        <div className="glass-panel flex flex-col justify-between rounded-xl border border-white/10 p-6">
+          <div>
+            <div className="mb-3 flex items-center gap-2.5">
+              <Handshake className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <h2 className="text-xl font-bold">Matching</h2>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Trouvez des collaborateurs, rejoignez des projets ou déposez le vôtre.
+            </p>
           </div>
-          <h2 className="text-xl font-bold text-foreground">Matching</h2>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-            Trouvez des collaborateurs, rejoignez des projets ou déposez le vôtre.
-          </p>
           <div className="mt-5">
-            <Link to="/matching">
-              <Button
-                variant="outline"
-                className="h-11 gap-2 border-white/25 bg-white/10 font-semibold text-foreground hover:border-primary/40 hover:bg-white/15"
-              >
-                Explorer les projets
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
+            <Button asChild className="h-11 gap-2 border border-white/15 bg-white/5 hover:bg-white/8 text-foreground font-semibold">
+              <Link to="/matching">
+                Explorer le matching
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
