@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import {
   Search,
   MapPin,
+  Map as MapIcon,
+  Users,
   Handshake,
   ChevronLeft,
   ChevronRight,
@@ -26,16 +28,13 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 import { sanitizeUrl } from "@/lib/url-utils";
 import React, { useState } from "react";
 
-const QUICK_FILTERS = [
-  "React",
-  "JavaScript",
-  "Python",
-  "Flutter",
-  "Node.js",
-  "TypeScript",
-  "PHP",
-  "Vue.js",
-];
+const DISCIPLINE_PILLS = [
+  { id: "web", label: "Web" },
+  { id: "mobile", label: "Mobile" },
+  { id: "design", label: "Design" },
+  { id: "data", label: "Data / IA" },
+  { id: "cybersecurite", label: "Cybersécurité" },
+] as const;
 
 function formatLastSeen(lastSeenAt?: string): string | null {
   if (!lastSeenAt) return null;
@@ -146,26 +145,34 @@ export function ContributorsPage() {
 
   const { profiles, isLoading, error, total, page, totalPages, setPage, refetch } =
     useFilteredProfiles({ pageSize: 18 });
-  const { techStack, searchQuery, setTechStack, setSearchQuery, resetFilters } = useFilterStore();
+  const {
+    roleType,
+    searchQuery,
+    city,
+    département,
+    techStack,
+    experienceLevel,
+    openToCollaboration,
+    setRoleType,
+    setSearchQuery,
+    resetFilters,
+  } = useFilterStore();
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  if (isLoading && page === 1) {
-    return (
-      <div className="mx-auto max-w-7xl px-4 pb-24 pt-6 md:pb-8">
-        <Skeleton className="mb-6 h-10 w-72 rounded-xl" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-40 rounded-xl" />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() ||
+      (city && city !== "all") ||
+      (département && département !== "all") ||
+      techStack.length > 0 ||
+      (roleType && roleType !== "all") ||
+      (experienceLevel && experienceLevel !== "all") ||
+      openToCollaboration !== null
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-6 md:pb-8">
       {/* Page header */}
-      <div className="mb-5 flex items-end justify-between">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
             Contributeurs
@@ -174,15 +181,39 @@ export function ContributorsPage() {
             {total.toLocaleString()} talent{total !== 1 ? "s" : ""} tech congolais
           </p>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setMobileFilterOpen(true)}
-          className="gap-2 border border-white/10 bg-white/5 text-xs lg:hidden"
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          Filtres
-        </Button>
+
+        <div className="flex items-center gap-2">
+          <div
+            className="inline-flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5"
+            role="group"
+            aria-label="Choisir la vue des talents"
+          >
+            <Link
+              to="/talents"
+              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              Carte
+            </Link>
+            <span
+              aria-current="page"
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary/15 px-3 py-1.5 text-xs font-semibold text-primary border border-primary/30"
+            >
+              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              Annuaire
+            </span>
+          </div>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setMobileFilterOpen(true)}
+            className="gap-2 border border-white/10 bg-white/5 text-xs lg:hidden"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Filtres
+          </Button>
+        </div>
       </div>
 
       {/* Search bar */}
@@ -197,20 +228,16 @@ export function ContributorsPage() {
         />
       </div>
 
-      {/* Quick filter chips */}
-      <div className="mb-6 flex flex-wrap gap-2">
-        {QUICK_FILTERS.map((tech) => {
-          const isActive = techStack.includes(tech);
+      {/* Quick discipline filter pills */}
+      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer par domaine">
+        {DISCIPLINE_PILLS.map((pill) => {
+          const isActive = roleType === pill.id;
           return (
             <button
-              key={tech}
-              onClick={() => {
-                if (isActive) {
-                  setTechStack(techStack.filter((t) => t !== tech));
-                } else {
-                  setTechStack([...techStack, tech]);
-                }
-              }}
+              key={pill.id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setRoleType(isActive ? "" : pill.id)}
               className={cn(
                 "rounded-full border px-3 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70",
                 isActive
@@ -218,7 +245,7 @@ export function ContributorsPage() {
                   : "border-white/15 bg-white/5 text-muted-foreground hover:border-white/25 hover:text-foreground"
               )}
             >
-              {tech}
+              {pill.label}
             </button>
           );
         })}
@@ -228,7 +255,7 @@ export function ContributorsPage() {
       <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
         <aside className="hidden lg:block">
           <div className="sticky top-20">
-            <FilterPanel />
+            <FilterPanel hideSearch />
           </div>
         </aside>
 
@@ -246,9 +273,13 @@ export function ContributorsPage() {
 
           {/* Talent grid (cards on desktop, list on mobile) */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {profiles.map((profile) => (
-              <ProfileCard key={profile.id} profile={profile} />
-            ))}
+            {isLoading
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <Skeleton key={i} className="h-40 rounded-xl" />
+                ))
+              : profiles.map((profile) => (
+                  <ProfileCard key={profile.id} profile={profile} />
+                ))}
 
             {profiles.length === 0 && !isLoading && (
               <div className="col-span-full py-20 text-center">
@@ -256,11 +287,11 @@ export function ContributorsPage() {
                 {error ? (
                   <>
                     <p className="font-semibold text-foreground">
-                      Impossible de charger les contributeurs
+                      Service momentanément indisponible
                     </p>
                     <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-                      La connexion à la base a échoué. Vérifiez votre réseau,
-                      puis réessayez.
+                      Le service des profils est temporairement indisponible.
+                      Réessayez dans quelques instants.
                     </p>
                     <Button
                       variant="ghost"
@@ -328,7 +359,12 @@ export function ContributorsPage() {
 
       {/* Mobile filter drawer */}
       {mobileFilterOpen && (
-        <div className="fixed inset-0 z-[600] flex flex-col lg:hidden">
+        <div
+          className="fixed inset-0 z-[1200] flex flex-col bg-black/60 backdrop-blur-xs lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filtres des contributeurs"
+        >
           <div className="flex-1" onClick={() => setMobileFilterOpen(false)} />
           <div
             className="glass-panel rounded-t-2xl border-t border-white/15 max-h-[85vh] overflow-y-auto"
@@ -349,18 +385,29 @@ export function ContributorsPage() {
                 ×
               </Button>
             </div>
-            <div className="px-4 pb-6">
-              <FilterPanel />
+            <div className="px-4 py-4">
+              <FilterPanel compact hideSearch />
             </div>
             <div
-              className="sticky bottom-0 border-t border-white/10 p-4"
+              className="sticky bottom-0 flex gap-2 border-t border-white/10 p-4"
               style={{ background: "oklch(0.12 0.025 235 / 98%)" }}
             >
+              {hasActiveFilters && (
+                <Button
+                  variant="outline"
+                  className="border-white/15 bg-white/5 text-foreground hover:bg-white/10"
+                  onClick={resetFilters}
+                >
+                  Tout effacer
+                </Button>
+              )}
               <Button
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                 onClick={() => setMobileFilterOpen(false)}
               >
-                Voir {profiles.length} résultat{profiles.length !== 1 ? "s" : ""}
+                {error
+                  ? "Fermer"
+                  : `Voir ${total.toLocaleString()} résultat${total !== 1 ? "s" : ""}`}
               </Button>
             </div>
           </div>

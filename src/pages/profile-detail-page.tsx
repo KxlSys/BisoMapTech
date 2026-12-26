@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   MapPin,
+  Map as MapIcon,
   ExternalLink,
   ArrowLeft,
   GitBranch,
@@ -87,6 +88,15 @@ export function ProfileDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("biographie");
+  const isMountedRef = useRef(true);
+  const requestIdRef = useRef(0);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
 
   // Titre d'onglet et balises de partage du profil affiché. Les robots
@@ -415,7 +425,7 @@ export function ProfileDetailPage() {
                 <p className="mt-1 text-xs text-muted-foreground">
                   {profile.tech_stack.length > 0
                     ? `Travaille principalement avec ${profile.tech_stack.slice(0, 3).join(", ")}.`
-                    : "Stack en cours de formalisation."}
+                    : "Compétences en cours de renseignement."}
                 </p>
               </div>
             </div>

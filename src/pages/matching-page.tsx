@@ -15,8 +15,10 @@ import {
   CheckCircle2,
   MessageSquare,
   UserPlus,
-  Lock,
   CalendarClock,
+  ShieldCheck,
+  RotateCcw,
+  SlidersHorizontal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -32,7 +34,7 @@ import {
 } from "@/lib/connection-service";
 import type { Profile, Project, ProjectMatch, ConnectionWithProfiles } from "@/types";
 import type { User } from "@supabase/supabase-js";
-import { ROLE_TYPE_LABELS, EXPERIENCE_LABELS, DB_ROLE_TYPES } from "@/lib/constants";
+import { ROLE_TYPE_LABELS, EXPERIENCE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { toast } from "sonner";
@@ -104,7 +106,7 @@ export function MatchingPage() {
       "Trouvez les profils et les projets qui correspondent à vos compétences et à votre ville.",
   });
 
-  const { user, profile, signInWithGitHub } = useAuthStore();
+  const { user, profile } = useAuthStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = (searchParams.get("vue") as TabId) ?? "talents";
 
@@ -179,6 +181,7 @@ export function MatchingPage() {
         {TABS.map((tab) => (
           <button
             key={tab.id}
+            type="button"
             onClick={() => setTab(tab.id)}
             aria-pressed={activeTab === tab.id}
             className={cn(
@@ -196,7 +199,7 @@ export function MatchingPage() {
 
       {/* Tab content */}
       {activeTab === "talents" && (
-        <TalentsTab user={user} profile={profile} signInWithGitHub={signInWithGitHub} />
+        <TalentsTab user={user} profile={profile} />
       )}
       {activeTab === "projets" && (
         <ProjetsTab user={user} profile={profile} />
@@ -213,16 +216,15 @@ export function MatchingPage() {
 function TalentsTab({
   user,
   profile,
-  signInWithGitHub,
 }: {
   user: User | null;
   profile: Profile | null;
-  signInWithGitHub: () => void;
 }) {
   const [matches, setMatches] = useState<MatchResult[]>([]);
   const [roleFilter, setRoleFilter] = useState("all");
   const [showAllRoles, setShowAllRoles] = useState(false);
   const [disponibleOnly, setDisponibleOnly] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const profilesCache = useRef<Profile[] | null>(null);
 
@@ -251,8 +253,11 @@ function TalentsTab({
   const baseMatches = matches;
 
   const filtered = useMemo(() => {
+    const selectedFamily = ROLE_FAMILY_FILTERS.find((f) => f.value === roleFilter);
     return baseMatches.filter((m) => {
-      if (roleFilter !== "all" && m.profile.role_type !== roleFilter) return false;
+      if (roleFilter !== "all" && selectedFamily && !selectedFamily.roles.includes(m.profile.role_type)) {
+        return false;
+      }
       if (disponibleOnly && !m.profile.open_to_collaboration) return false;
       return true;
     });
@@ -265,6 +270,39 @@ function TalentsTab({
 
   // ⚡ Bolt: Memoize slicing to prevent re-instantiating the visible array on unrelated renders.
   const visible = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+
+  if (!user) {
+    return (
+      <div className="glass-panel mx-auto my-6 max-w-xl rounded-2xl border border-white/12 p-8 text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+          <Sparkles className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h2 className="text-lg font-bold text-foreground">
+          Trouvez les talents qui vous correspondent
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+          Une fois connecté, BisoMapTech calcule automatiquement vos affinités à partir
+          de vos outils, de vos compétences et de votre ville.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link to="/login">
+            <Button className="gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              Se connecter
+            </Button>
+          </Link>
+          <Link to="/talents">
+            <Button
+              variant="outline"
+              className="border-white/20 bg-white/5 text-foreground hover:bg-white/10"
+            >
+              Explorer la carte des talents
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -382,7 +420,7 @@ function TalentsTab({
                 Pas encore de suggestion pour vous
               </p>
               <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
-                Les affinités se calculent à partir de votre stack et de votre
+                Les affinités se calculent à partir de vos outils, de vos compétences et de votre
                 ville. Complétez votre profil, ou explorez la carte en attendant.
               </p>
               <div className="mt-4 flex justify-center gap-2">
@@ -415,19 +453,6 @@ function TalentsTab({
         </div>
       )}
 
-      {!user && baseMatches.length > 6 && (
-        <div className="rounded-xl border border-white/10 bg-white/3 px-5 py-4 text-center">
-          <p className="text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">{baseMatches.length - 6}</span> autres talents visibles après connexion
-          </p>
-          <button
-            onClick={signInWithGitHub}
-            className="mt-1 text-xs font-medium text-primary hover:underline underline-offset-2"
-          >
-            Se connecter →
-          </button>
-        </div>
-      )}
     </div>
   );
 }
@@ -531,20 +556,33 @@ function ProjetsTab({
   const [visibleCount, setVisibleCount] = useState(6);
   const [interested, setInterested] = useState<Set<string>>(new Set());
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
-    fetchProjects()
+    let cancelled = false;
+    setIsLoading(true);
+    setLoadError(null);
+
+    const timeout = new Promise<never>((_, reject) =>
+      window.setTimeout(() => reject(new Error("timeout")), PROJECTS_TIMEOUT_MS)
+    );
+
+    Promise.race([fetchProjects(), timeout])
       .then((data) => {
+        if (cancelled) return;
         setProjects(data);
         if (profile) {
           setProjectMatches(calculateProjectMatches(profile, data));
         }
       })
       .catch((err) => {
+        if (cancelled) return;
         console.error("Chargement des projets impossible:", err);
         setLoadError("Impossible de charger les projets pour le moment.");
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
 
     if (user) {
       // Charger les intérêts réels depuis la table project_members
@@ -553,12 +591,16 @@ function ProjetsTab({
         .select("project_id")
         .eq("profile_id", user.id)
         .then(({ data, error }) => {
-          if (!error && data) {
+          if (!cancelled && !error && data) {
             setInterested(new Set(data.map((d) => d.project_id)));
           }
         });
     }
-  }, [profile, user]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [profile, user, retryTick]);
 
   const handleInterest = useCallback(async (projectId: string) => {
     if (!user) {
@@ -643,7 +685,7 @@ function ProjetsTab({
         {profile && projectMatches.length > 0 && (
           <span className="ml-1 text-primary/80">· triés par compatibilité</span>
         )}
-      </p>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         {visible.map(({ project, score, reasons }) => (
@@ -668,6 +710,17 @@ function ProjetsTab({
               <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
                 Vérifiez votre connexion, puis réessayez.
               </p>
+              <div className="mt-4 flex justify-center">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setRetryTick((n) => n + 1)}
+                  className="gap-2 border border-white/15 bg-white/5 hover:bg-white/10"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Réessayer
+                </Button>
+              </div>
             </>
           ) : (
             <>
@@ -872,8 +925,12 @@ function ConnexionsTab({ user }: { user: User | null }) {
         <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-white/10 bg-white/5">
           <Users className="h-7 w-7 text-muted-foreground" />
         </div>
-        <p className="text-sm text-muted-foreground">
-          Connectez-vous pour gérer vos demandes et contacts.
+        <h2 className="text-lg font-bold text-foreground">
+          Vos demandes et contacts au même endroit
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+          Connectez-vous pour gérer vos demandes reçues, retrouver vos contacts validés
+          et échanger par message privé.
         </p>
         <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90" asChild>
           <Link to="/login">
