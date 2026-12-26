@@ -1,6 +1,6 @@
 import { useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
-import { MapPin } from "lucide-react";
+import { Compass, Map, MapPin, Handshake, ArrowLeft } from "lucide-react";
 import { AppLayout } from "@/components/layout/app-layout";
 import { Spinner } from "@/components/ui/spinner";
 import { AppErrorBoundary } from "@/components/error/app-error-boundary";
@@ -145,8 +145,32 @@ function NotFoundPage() {
         to="/"
         className="mt-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
       >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Retour à l'accueil
       </Link>
+      <div className="mt-2 grid w-full max-w-sm grid-cols-3 gap-2.5">
+        <Link
+          to="/talents"
+          className="flex flex-col items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-xs font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-white/8"
+        >
+          <Map className="h-4 w-4 text-primary" aria-hidden="true" />
+          Talents
+        </Link>
+        <Link
+          to="/lieux"
+          className="flex flex-col items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-xs font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-white/8"
+        >
+          <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+          Lieux
+        </Link>
+        <Link
+          to="/matching"
+          className="flex flex-col items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-xs font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-white/8"
+        >
+          <Handshake className="h-4 w-4 text-primary" aria-hidden="true" />
+          Matching
+        </Link>
+      </div>
     </div>
   );
 }

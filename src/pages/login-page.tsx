@@ -3,8 +3,19 @@ import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Map, MapPin, Users, Code, Handshake } from "lucide-react";
 import { GitHubIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
+import { getSafeReturnPath } from "@/lib/url-utils";
 import { useAuthStore } from "@/store/auth-store";
 import { usePlatformStats } from "@/hooks/use-platform-stats";
+
+function getRedirectNotice(reason: string | null, safeNext: string | null): string | null {
+  if (reason === "profil" || safeNext === "/profil/edit") {
+    return "Connectez-vous d'abord pour créer ou modifier votre profil.";
+  }
+  if (safeNext) {
+    return "Connectez-vous d'abord pour accéder à cette page.";
+  }
+  return null;
+}
 
 export function LoginPage() {
   const { signInWithGitHub, user } = useAuthStore();
@@ -12,19 +23,23 @@ export function LoginPage() {
   const [searchParams] = useSearchParams();
   const platformStats = usePlatformStats();
 
+  const safeNext = getSafeReturnPath(searchParams.get("next"));
+  const redirectNotice = getRedirectNotice(searchParams.get("reason"), safeNext);
+
   useEffect(() => {
-    if (user) navigate("/");
-  }, [user, navigate]);
+    if (user) navigate(safeNext || "/", { replace: true });
+  }, [user, navigate, safeNext]);
 
   function handleSignIn() {
-    const next = searchParams.get("next");
-    if (next) {
-      sessionStorage.setItem("auth.returnTo", next);
+    if (safeNext) {
+      sessionStorage.setItem("auth.returnTo", safeNext);
     }
     signInWithGitHub();
   }
 
   if (user) return null;
+
+  const hasLiveStats = Boolean(platformStats && platformStats.totalUsers > 0);
 
   return (
     <div className="flex flex-1">
@@ -46,20 +61,22 @@ export function LoginPage() {
             Rejoignez l'annuaire de référence des informaticiens de la République du Congo. Collaborez, construisez et grandissez ensemble.
           </p>
 
-          <div className="mt-10 grid grid-cols-2 gap-3">
-            {[
-              { icon: Users, value: platformStats ? `${platformStats.totalUsers.toLocaleString()}` : "...", label: "Talents" },
-              { icon: Code, value: platformStats ? `${platformStats.techCount}+` : "...", label: "Technologies" },
-              { icon: MapPin, value: platformStats ? `${platformStats.totalCities}+` : "...", label: "Villes" },
-              { icon: Handshake, value: platformStats ? `${platformStats.collaborationRate}%` : "...", label: "En collab." },
-            ].map(({ icon: Icon, value, label }) => (
-              <div key={label} className="rounded-xl border border-white/8 bg-white/3 p-3">
-                <Icon className="mb-1.5 h-4 w-4 text-primary" />
-                <p className="text-lg font-bold text-foreground">{value}</p>
-                <p className="text-[11px] text-muted-foreground">{label}</p>
-              </div>
-            ))}
-          </div>
+          {hasLiveStats && platformStats && (
+            <div className="mt-10 grid grid-cols-2 gap-3">
+              {[
+                { icon: Users, value: platformStats.totalUsers.toLocaleString(), label: "Talents" },
+                { icon: Code, value: `${platformStats.techCount}+`, label: "Technologies" },
+                { icon: MapPin, value: `${platformStats.totalCities}+`, label: "Villes" },
+                { icon: Handshake, value: `${platformStats.collaborationRate}%`, label: "En collab." },
+              ].map(({ icon: Icon, value, label }) => (
+                <div key={label} className="rounded-xl border border-white/8 bg-white/3 p-3">
+                  <Icon className="mb-1.5 h-4 w-4 text-primary" aria-hidden="true" />
+                  <p className="text-lg font-bold text-foreground">{value}</p>
+                  <p className="text-[11px] text-muted-foreground">{label}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="relative z-10 flex items-center gap-3">
@@ -74,7 +91,7 @@ export function LoginPage() {
             ))}
           </div>
           <p className="text-sm text-muted-foreground">
-            Rejoignez {platformStats ? `${platformStats.totalUsers.toLocaleString()}+` : "des"} développeurs
+            Rejoignez {hasLiveStats && platformStats ? `${platformStats.totalUsers.toLocaleString()}+` : "la communauté des"} talents congolais
           </p>
         </div>
       </div>
@@ -90,7 +107,7 @@ export function LoginPage() {
             <span className="text-base font-bold tracking-tight text-foreground">BisoMapTech</span>
           </Link>
 
-          <div className="mb-7">
+          <div className="mb-6">
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
               Rejoindre <span className="text-primary">la communauté</span>
             </h2>
@@ -99,7 +116,17 @@ export function LoginPage() {
             </p>
           </div>
 
-          <div className="glass-panel space-y-5 rounded-2xl border border-white/10 p-6">
+          {redirectNotice && (
+            <div
+              role="status"
+              className="mb-5 flex items-start gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-xs leading-relaxed text-foreground"
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>{redirectNotice}</span>
+            </div>
+          )}
+
+          <div className="glass-panel space-y-4 rounded-2xl border border-white/10 p-6">
             {/* GitHub CTA */}
             <Button
               onClick={handleSignIn}

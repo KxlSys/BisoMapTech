@@ -1,6 +1,16 @@
-import { Link } from "react-router-dom";
-import { Users, MapPin, ArrowRight, ShieldCheck, Handshake } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Users, MapPin, ArrowRight, Handshake, Search, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/store/auth-store";
+import { useFilterStore } from "@/store/filter-store";
+import { supabase } from "@/lib/supabase";
+import { usePageMeta } from "@/hooks/use-page-meta";
+
+interface LiveCounters {
+  talents: number;
+  cities: number;
+}
 
 export function HomePage() {
   return (
@@ -12,11 +22,77 @@ export function HomePage() {
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
           L'annuaire des talents tech congolais : trouvez les bonnes personnes, les bons espaces et les bons projets.
         </p>
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-muted-foreground">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          <p className="leading-relaxed">
-            Pour limiter le spam, les messages privés sont possibles uniquement après acceptation d’une demande de connexion.
-          </p>
+
+        {counters && (
+          <div className="mt-5 flex flex-wrap items-center gap-5 text-sm font-medium text-foreground">
+            <span className="inline-flex items-center gap-2">
+              <Users className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="tabular-nums font-semibold">{counters.talents}</span>{" "}
+              <span className="text-muted-foreground">
+                talent{counters.talents > 1 ? "s" : ""}
+              </span>
+            </span>
+            {counters.cities > 0 && (
+              <span className="inline-flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span className="tabular-nums font-semibold">{counters.cities}</span>{" "}
+                <span className="text-muted-foreground">
+                  ville{counters.cities > 1 ? "s" : ""}
+                </span>
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Barre de recherche rapide */}
+        <form onSubmit={handleSearch} className="mt-6 flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Nom, compétence ou ville…"
+              aria-label="Rechercher un talent, une compétence ou une ville"
+              className="h-11 w-full rounded-xl border border-white/15 bg-white/5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+          </div>
+          <Button
+            type="submit"
+            className="h-11 shrink-0 gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            Rechercher
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </form>
+
+        {/* Appel direct pour rejoindre la carte */}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          {user ? (
+            <Link
+              to="/profil/edit"
+              className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4"
+            >
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              Gérer votre profil
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4"
+              >
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
+                Ajouter votre profil sur la carte
+              </Link>
+              <span className="text-xs text-muted-foreground">
+                Connexion via GitHub requise
+              </span>
+            </>
+          )}
         </div>
       </div>
 
@@ -31,9 +107,9 @@ export function HomePage() {
           </p>
           <div className="mt-5">
             <Link to="/talents">
-              <Button className="h-11 gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
-                Ouvrir la carte
-                <ArrowRight className="h-4 w-4" />
+              <Button className="h-11 gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
+                Voir les talents
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </Link>
           </div>
@@ -49,9 +125,12 @@ export function HomePage() {
           </p>
           <div className="mt-5">
             <Link to="/lieux">
-              <Button className="h-11 gap-2 border border-white/15 bg-white/5 hover:bg-white/8 text-foreground font-semibold">
-                Ouvrir la carte
-                <ArrowRight className="h-4 w-4" />
+              <Button
+                variant="outline"
+                className="h-11 gap-2 border-white/25 bg-white/10 font-semibold text-foreground hover:border-primary/40 hover:bg-white/15"
+              >
+                Voir les lieux
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </Link>
           </div>
@@ -67,9 +146,12 @@ export function HomePage() {
           </p>
           <div className="mt-5">
             <Link to="/matching">
-              <Button className="h-11 gap-2 border border-white/15 bg-white/5 hover:bg-white/8 text-foreground font-semibold">
-                Explorer
-                <ArrowRight className="h-4 w-4" />
+              <Button
+                variant="outline"
+                className="h-11 gap-2 border-white/25 bg-white/10 font-semibold text-foreground hover:border-primary/40 hover:bg-white/15"
+              >
+                Explorer les projets
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </Link>
           </div>
