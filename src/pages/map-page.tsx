@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ListFilter as Filter, X, ChevronRight, ChevronDown, ChevronUp, Plus, Minus, Locate, MapPin, Loader2, List, Map, Check, Search } from "lucide-react";
+import { ListFilter as Filter, X, ChevronRight, Plus, Minus, Locate, MapPin, Loader2, List, Map, Users, Check } from "lucide-react";
 import type L from "leaflet";
 import type { Profile } from "@/types";
 import { CongoMap } from "@/components/map/congo-map";
@@ -123,19 +123,36 @@ export function MapPage() {
         )}
         style={{ background: "oklch(0.13 0.022 235 / 85%)", backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}
       >
-        {/* Sidebar header + recherche toujours visible */}
-        <div className="flex-shrink-0 border-b border-white/8 px-5 py-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-primary">Talents</h2>
-                {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary/50" />}
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Cherchez un profil ou filtrez par métier et ville
-              </p>
+        {/* Sidebar header */}
+        <div className="flex-shrink-0 border-b border-white/8 px-6 py-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-bold text-primary">Talents</h2>
+              {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary/50" />}
+            </div>
+            <div
+              className="inline-flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5"
+              role="group"
+              aria-label="Choisir la vue des talents"
+            >
+              <span
+                aria-current="page"
+                className="inline-flex items-center gap-1 rounded-md bg-primary/15 px-2.5 py-1 text-[11px] font-semibold text-primary border border-primary/30"
+              >
+                <Map className="h-3 w-3" aria-hidden="true" />
+                Carte
+              </span>
+              <Link
+                to="/contributeurs"
+                className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Users className="h-3 w-3" aria-hidden="true" />
+                Annuaire
+              </Link>
             </div>
           </div>
+          <p className="text-xs text-muted-foreground mt-1">Affiner la recherche sur la carte</p>
+        </div>
 
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
