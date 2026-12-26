@@ -386,6 +386,44 @@ export const ROLE_TYPE_LABELS: Record<string, string> = {
   autre: "Autre",
 };
 
+export interface RoleFamily {
+  id: string;
+  label: string;
+  roles: readonly string[];
+}
+
+export const ROLE_FAMILIES: readonly RoleFamily[] = [
+  {
+    id: "family:dev",
+    label: "Développement",
+    roles: ["fullstack", "frontend", "backend", "mobile"],
+  },
+  {
+    id: "family:data",
+    label: "Data & IA",
+    roles: ["data"],
+  },
+  {
+    id: "family:infra",
+    label: "Cloud, Systèmes & Sécu",
+    roles: ["devops", "sysadmin", "cybersecurite"],
+  },
+  {
+    id: "family:design",
+    label: "Design & Produit",
+    roles: ["design", "product"],
+  },
+  {
+    id: "family:other",
+    label: "Formation, Hardware & Autre",
+    roles: ["enseignement", "hardware", "support", "nocode", "vibecoder", "autre"],
+  },
+];
+
+export const ROLE_FAMILY_LABELS: Record<string, string> = Object.fromEntries(
+  ROLE_FAMILIES.map((family) => [family.id, family.label])
+);
+
 export const DB_ROLE_TYPES = [
   "fullstack",
   "frontend",
